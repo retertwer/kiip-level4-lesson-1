@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 4 Lesson 1 - Quiz Game</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Noto Sans KR', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+        }
+        .glow-button {
+            transition: all 0.3s ease;
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.6);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-800/80 border-b border-slate-700 backdrop-blur sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl">🇰🇷</span>
+                <div>
+                    <h1 class="text-lg font-bold text-indigo-400">KIIP Level 4 - Quiz</h1>
+                    <p class="text-xs text-slate-400">제1과 한국 생활 적응 (ការសម្របខ្លួន)</p>
+                </div>
+            </div>
+            <!-- Progress Circle/Text -->
+            <div id="quiz-progress-text" class="text-sm font-semibold bg-slate-700/60 px-3 py-1.5 rounded-full border border-slate-600 text-indigo-300">
+                សំណួរ 1 / 30
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Section -->
+    <main class="max-w-4xl w-full mx-auto p-4 flex-grow flex flex-col justify-center">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-2xl text-center space-y-6">
+            <div class="w-24 h-24 bg-indigo-950 border border-indigo-500 rounded-full flex items-center justify-center mx-auto animate-bounce">
+                <span class="text-5xl">🎓</span>
+            </div>
+            <h2 class="text-2xl font-bold text-white">កម្មវិធីតេស្តសាកល្បង KIIP កម្រិត 4</h2>
+            <p class="text-slate-300 max-w-md mx-auto text-sm leading-relaxed">
+                ស្វាគមន៍មកកាន់កម្មវិធីតេស្តសាកល្បង **មេរៀនទី 1: 한국 생활 적응 (ការសម្របខ្លួនទៅនឹងការរស់នៅក្នុងប្រទេសកូរ៉េ)**។ វិញ្ញាសានេះមាន 30 សំណួរពេញលេញ សម្រាប់វាស់ស្ទង់សមត្ថភាព និងពង្រឹងចំណេះដឹងរបស់អ្នក!
+            </p>
+            <div class="bg-slate-900/60 p-4 rounded-xl text-left text-xs text-slate-400 space-y-2 border border-slate-700 max-w-lg mx-auto">
+                <p class="font-bold text-indigo-400 text-center text-sm mb-1">📋 លក្ខណៈពិសេសនៃកម្មវិធី៖</p>
+                <p>• <b>សំណួរ 1-10:</b> ផ្នែកពាក្យសព្ទ និងវេយ្យាករណ៍ (<code class="text-indigo-300">-느라고</code>, <code class="text-indigo-300">-을수록</code>)</p>
+                <p>• <b>សំណួរ 11-25:</b> ផ្នែកការអានយល់ន័យ (អត្ថបទខ្លីៗអំពីជីវិតរស់នៅ)</p>
+                <p>• <b>សំណួរ 26-30:</b> ផ្នែកវប្បធម៌កូរ៉េ (កម្មវិធីគាំទ្រជនអន្តោប្រវេសន៍ 정착 프로그램)</p>
+                <p>• <b>ប៊ូតុងជំនួយ:</b> បកប្រែសំណួរ, កាត់ចម្លើយ 50/50, និងបកប្រែជម្រើសចម្លើយ។</p>
+            </div>
+            <button onclick="quizManager.startQuiz()" class="glow-button bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-xl text-lg shadow-lg w-full max-w-xs transition duration-300">
+                เริ่มធ្វើតេស្ត (Start) 🚀
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden space-y-6">
+            
+            <!-- Category and Progress Bar -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span id="question-category" class="bg-indigo-950/80 text-indigo-300 border border-indigo-800 px-3 py-1 rounded-md font-semibold uppercase tracking-wider">
+                        ពាក្យសព្ទ និងវេយ្យាករណ៍
+                    </span>
+                    <span id="power-ups-status" class="text-indigo-400 font-bold">ប៊ូតុងជំនួយកម្រិតហ្គេម ⚡</span>
+                </div>
+                <!-- Progress Line -->
+                <div class="w-full bg-slate-800 rounded-full h-2">
+                    <div id="progress-line" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2 rounded-full" style="width: 3.33%"></div>
+                </div>
+            </div>
+
+            <!-- Game Power-ups (ប៊ូតុងជំនួយ) -->
+            <div class="grid grid-cols-3 gap-3">
+                <button id="btn-power-translate" onclick="quizManager.usePowerUp('translate')" class="flex flex-col items-center justify-center p-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl transition duration-200">
+                    <span class="text-xl">🇰🇭</span>
+                    <span class="text-[10px] text-slate-300 font-semibold mt-1">បកប្រែសំណួរ</span>
+                    <span id="count-power-translate" class="text-[9px] text-indigo-400 font-bold mt-0.5">3/3 លើក</span>
+                </button>
+                <button id="btn-power-fifty" onclick="quizManager.usePowerUp('fiftyFifty')" class="flex flex-col items-center justify-center p-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl transition duration-200">
+                    <span class="text-xl">✂️</span>
+                    <span class="text-[10px] text-slate-300 font-semibold mt-1">កាត់ ៥០/៥០</span>
+                    <span id="count-power-fifty" class="text-[9px] text-indigo-400 font-bold mt-0.5">3/3 លើក</span>
+                </button>
+                <button id="btn-power-options" onclick="quizManager.usePowerUp('optionsTranslation')" class="flex flex-col items-center justify-center p-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl transition duration-200">
+                    <span class="text-xl">📝</span>
+                    <span class="text-[10px] text-slate-300 font-semibold mt-1">បកប្រែចម្លើយ</span>
+                    <span id="count-power-options" class="text-[9px] text-indigo-400 font-bold mt-0.5">3/3 លើក</span>
+                </button>
+            </div>
+
+            <!-- Question Box -->
+            <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-xl relative overflow-hidden">
+                <!-- Floating Speak Button -->
+                <div class="absolute top-4 right-4 flex space-x-2">
+                    <button onclick="quizManager.playKoreanTTS()" class="w-10 h-10 bg-indigo-900/80 hover:bg-indigo-800 border border-indigo-600 text-white rounded-full flex items-center justify-center transition duration-200" title="ស្តាប់សំឡេងកូរ៉េ">
+                        🔈🇰🇷
+                    </button>
+                </div>
+                <!-- Reading Text Panel (If applicable) -->
+                <div id="reading-passage-container" class="hidden mb-4 p-4 bg-slate-900/80 border border-slate-700 rounded-xl text-sm leading-relaxed max-h-60 overflow-y-auto">
+                    <p id="reading-passage-text" class="text-slate-200 whitespace-pre-line"></p>
+                </div>
+                <!-- The Korean Question -->
+                <h3 id="question-text-ko" class="text-lg font-bold text-white pr-12 leading-relaxed whitespace-pre-line">
+                    Loading Question...
+                </h3>
+                <!-- Question Khmer Translation (Hidden by default, shown by powerup/after answer) -->
+                <div id="question-text-km" class="hidden mt-3 pt-3 border-t border-slate-700/60 text-sm text-indigo-300 italic">
+                    [ Khmer Translation ]
+                </div>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="options-container" class="grid grid-cols-1 gap-3.5">
+                <!-- Buttons will be dynamically rendered here -->
+            </div>
+
+            <!-- Feedback & Explanation Box (Shown after answering) -->
+            <div id="feedback-box" class="hidden bg-slate-800/90 border border-slate-700 p-5 rounded-2xl space-y-4 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <span id="feedback-title" class="text-lg font-bold flex items-center space-x-2">
+                        <!-- Correct/Incorrect badge -->
+                    </span>
+                    <!-- Khmer Audio for Explanation -->
+                    <button id="btn-play-khmer" onclick="quizManager.playKhmerExplanation()" class="bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700 text-emerald-400 px-3 py-1 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition">
+                        <span>🔈 ស្តាប់ខ្មែរ</span>
+                    </button>
+                </div>
+
+                <!-- Explanation Tabs/Content -->
+                <div class="space-y-3.5 text-sm leading-relaxed">
+                    <!-- Translation of the Correct Answer Sentence -->
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700">
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1 text-indigo-400">របៀបអានជាភាសាខ្មែរ (Pronunciation)</p>
+                        <p id="pronunciation-helper" class="text-slate-200 text-sm italic font-medium"></p>
+                    </div>
+
+                    <!-- Grammar Corner -->
+                    <div class="bg-indigo-950/40 p-3 rounded-xl border border-indigo-900/60">
+                        <p class="text-xs font-bold text-indigo-300 uppercase mb-1">💡 ពន្យល់វេយ្យាករណ៍ / គន្លឹះមេរៀន</p>
+                        <p id="grammar-corner-text" class="text-slate-300 text-xs"></p>
+                    </div>
+
+                    <!-- Detailed Word Breakdown -->
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1.5 text-indigo-400">🔍 បំបែកពាក្យសព្ទលម្អិត (Word Breakdown)</p>
+                        <div id="vocab-breakdown-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                            <!-- Vocab items dynamically generated here -->
+                        </div>
+                    </div>
+
+                    <!-- Final explanation text -->
+                    <div class="pt-2 text-xs text-slate-400 border-t border-slate-700">
+                        <p class="font-bold text-slate-300">ការពន្យល់បន្ថែម (Detailed explanation):</p>
+                        <p id="explanation-text-full" class="mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Next Button -->
+                <button onclick="quizManager.nextQuestion()" class="w-full bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-bold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center space-x-2">
+                    <span>សំណួរបន្ទាប់ (Next)</span>
+                    <span>➔</span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-2xl text-center space-y-6">
+            <div class="w-28 h-28 mx-auto relative flex items-center justify-center">
+                <svg class="w-full h-full transform -rotate-90">
+                    <circle cx="56" cy="56" r="48" stroke-width="8" stroke="#1e293b" fill="transparent" />
+                    <circle id="result-progress-circle" cx="56" cy="56" r="48" stroke-width="8" stroke="#6366f1" fill="transparent" stroke-dasharray="301.6" stroke-dashoffset="301.6" class="transition-all duration-1000 ease-out" />
+                </svg>
+                <div class="absolute text-center">
+                    <span id="result-score-text" class="text-3xl font-extrabold text-white">0/30</span>
+                </div>
+            </div>
+            
+            <div class="space-y-2">
+                <h2 id="result-message-title" class="text-2xl font-bold text-emerald-400">អបអរសាទរ! Excellent Job!</h2>
+                <p id="result-message-desc" class="text-slate-300 text-sm max-w-md mx-auto leading-relaxed">
+                    អ្នកបានបញ្ចប់តេស្តសាកល្បង KIIP កម្រិត 4 មេរៀនទី 1 ដោយជោគជ័យ!
+                </p>
+            </div>
+
+            <!-- Performance Breakdown -->
+            <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto text-sm">
+                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700 text-center">
+                    <span class="text-xs text-slate-400 block mb-1">ឆ្លើយត្រូវ (Correct)</span>
+                    <span id="result-correct-count" class="text-xl font-bold text-emerald-400">0</span>
+                </div>
+                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700 text-center">
+                    <span class="text-xs text-slate-400 block mb-1">ឆ្លើយខុស (Wrong)</span>
+                    <span id="result-wrong-count" class="text-xl font-bold text-rose-400">0</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                <button onclick="quizManager.startReviewMode()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-6 rounded-xl transition duration-300">
+                    📝 ឆែកមើលចម្លើយឡើងវិញ
+                </button>
+                <button onclick="location.reload()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-6 rounded-xl transition duration-300">
+                    🔄 ធ្វើតេស្តឡើងវិញ
+                </button>
+            </div>
+        </div>
+
+        <!-- Review Mode Screen -->
+        <div id="review-screen" class="hidden space-y-6">
+            <div class="bg-slate-800 border border-slate-700 p-5 rounded-2xl flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-bold text-white">📝 សៀវភៅកត់ត្រាចម្លើយ (Answer Review)</h2>
+                    <p class="text-xs text-slate-400 mt-1">រំលឹក និងផ្ទៀងផ្ទាត់រាល់សំណួរទាំង 30 ឡើងវិញ</p>
+                </div>
+                <button onclick="quizManager.showResults()" class="bg-indigo-950/80 hover:bg-indigo-900 text-indigo-400 border border-indigo-700 px-4 py-2 rounded-xl text-xs font-bold transition">
+                    ◀ ត្រឡប់ក្រោយ
+                </button>
+            </div>
+
+            <!-- Review Cards List -->
+            <div id="review-cards-list" class="space-y-4">
+                <!-- Dynamically populated review cards -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 KIIP Level 4 Study App • រក្សាសិទ្ធិគ្រប់យ៉ាង • Designed for Cambodian Students</p>
+    </footer>
+
+    <!-- JS Logic and Question Data -->
+    <script>
+        // KIIP Level 4, Lesson 1 Question Bank
+        const questionsData = [
+            // --- SECTION 1: VOCABULARY & GRAMMAR (1-10) ---
+            {
+                id: 1,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "한국에 처음 왔을 때는 한국 생활이 너무 (   ) 적응하기 힘들었습니다.",
+                translation: "ពេលមកប្រទេសកូរ៉េដំបូង ជីវិតរស់នៅគឺពិតជា (   ) ពិបាកសម្របខ្លួនណាស់។",
+                options: ["익숙해서", "낯설어서", "서툴러서", "평범해서"],
+                optionTranslations: ["ព្រោះតែស៊ាំ/ទម្លាប់", "ព្រោះតែប្លែកភ្នែក/មិនទម្លាប់", "ព្រោះតែមិនទាន់ស្ទាត់", "ព្រោះតែសាមញ្ញ"],
+                answerIndex: 1,
+                pronunciation: "ហានគូគេ ឆអ៊ុម វ៉ាស៊ឹលតេនឺន ហានគុក ស៊េងហ្វារី ណូគូ ណាត់សង់រ៉ស៊រ ចុករ្យុងហារ៉គី ហ៊ីមឌឺរ៉ុតស្មីដា។",
+                explanation: "ពាក្យ '낯설다' (ប្លែកភ្នែក/មិនទម្លាប់) គឺត្រូវនឹងបរិបទនៃប្រយោគដែលនិយាយអំពីភាពលំបាកក្នុងការសម្របខ្លួនដំបូងឡើយ។",
+                wordBreakdown: [
+                    { ko: "처음", km: "ដំបូង" },
+                    { ko: "낯설다", km: "ប្លែកភ្នែក/មិនស៊ាំ" },
+                    { ko: "적응하다", km: "សម្របខ្លួន" },
+                    { ko: "익숙하다", km: "ស៊ាំ/ទម្លាប់" }
+                ],
+                grammar: "វេយ្យាករណ៍ 아/어서 (ពីព្រោះ)៖ ប្រើដើម្បីបង្ហាញពីមូលហេតុ។ 낯설다 + 어서 -> 낯설어서 (ព្រោះតែប្លែកខ្លាំង)។"
+            },
+            {
+                id: 2,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "어제 룸메이트와 늦게까지 대화를 (   ) 오늘 늦잠을 잤습니다.",
+                translation: "កាលពីម្សិលមិញ ដោយសារតែ (   ) ជជែកគ្នាជាមួយមិត្តរួមបន្ទប់រហូតដល់យប់ជ្រៅ ថ្ងៃនេះខ្ញុំក៏គេងហួសពេល។",
+                options: ["나누느라고", "나눌수록", "나누어야", "나누니까"],
+                optionTranslations: ["ព្រោះតែរវល់ជជែក (លទ្ធផលអវិជ្ជមាន)", "កាន់តែជជែក កាន់តែ...", "ត្រូវតែជជែក", "ដោយសារតែជជែក (ទូទៅ)"],
+                answerIndex: 0,
+                pronunciation: "អចូ រុមមេអ៊ីធឺវ៉ា នឺតកេកាជី ឌេវ៉ារឺល ណានូនឺរ៉ាហ្គោ អូណឺល នឺតចាមឺល ចាត់ស្មីដា។",
+                explanation: "វេយ្យាករណ៍ '-느라고' ប្រើសម្រាប់បង្ហាញពីហេតុផលដែលនាំឱ្យមានលទ្ធផលអវិជ្ជមាន (គេងហួសពេល) ដោយសាររវល់ធ្វើសកម្មភាពផ្សេងទៀត (ជជែកគ្នា)។",
+                wordBreakdown: [
+                    { ko: "대화를 나누다", km: "ជជែកពិភាក្សា" },
+                    { ko: "늦잠을 자다", km: "គេងហួសពេល" },
+                    { ko: "룸메이트", km: "មិត្តរួមបន្ទប់" }
+                ],
+                grammar: "វេយ្យាករណ៍ -느라고 (ព្រោះតែរវល់...)៖ ប្រើភ្ជាប់ជាមួយកិរិយាសព្ទសកម្មភាព ដើម្បីបង្ហាញពីហេតុផលដែលធ្វើឱ្យសកម្មភាពនៅប្រយោគទីពីរទទួលបានលទ្ធផលមិនល្អ ឬមិនបានសម្រេច។"
+            },
+            {
+                id: 3,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "한국어는 공부를 (   ) 존댓말이 너무 어려워서 더 헷갈립니다.",
+                translation: "ភាសាកូរ៉េ កាន់តែ (   ) គឺកាន់តែវង្វេង ព្រោះតែពាក្យគួរសមគឺពិបាកខ្លាំងណាស់។",
+                options: ["공부하느라고", "공부할수록", "공부하도록", "공부해서"],
+                optionTranslations: ["ព្រោះតែរវល់រៀន", "កាន់តែរៀន កាន់តែ...", "ដើម្បីឱ្យរៀន", "ដោយសារតែរៀន"],
+                answerIndex: 1,
+                pronunciation: "ហានគូកកូនឺន គុងពូរឺល ហាលស៊ូរុក ឆុនដែតម៉ារី ណូមូ អរ្យ៉រវ៉ស៊រ ឌរ ហេកហ្គាលីមនីដា។",
+                explanation: "វេយ្យាករណ៍ '-을수록' ប្រើដើម្បីបង្ហាញថា កាលណាស្ថានភាពនៅប្រយោគខាងដើមកើនឡើង ស្ថានភាពនៅប្រយោគខាងចុងក៏ប្រែប្រួលតាមនោះដែរ (កាន់តែរៀន កាន់តែពិបាក)។",
+                wordBreakdown: [
+                    { ko: "공부하다", km: "រៀន/សិក្សា" },
+                    { ko: "존댓말", km: "ពាក្យគួរសម" },
+                    { ko: "헷갈리다", km: "វង្វេង/ច្រឡំ" }
+                ],
+                grammar: "វេយ្យាករណ៍ -을수록/ㄹ수록 (កាន់តែ... កាន់តែ...)៖ ប្រើដើម្បីបង្ហាញពីការប្រែប្រួលនៃកម្រិត ឬស្ថានភាពណាមួយជាលំដាប់។ 공부하다 + ㄹ수록 -> 공부할수록។"
+            },
+            {
+                id: 4,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "한국의 온돌 문화와 매운 음식에 빨리 (   ) 하려면 자주 경험해 보는 것이 좋습니다.",
+                translation: "ដើម្បី (   ) ទៅនឹងវប្បធម៌កម្ដៅកម្រាលឥដ្ឋ (Ondol) និងម្ហូបហឹររបស់កូរ៉េឱ្យបានលឿន ការសាកល្បងឱ្យបានញឹកញាប់គឺជារឿងល្អបំផុត។",
+                options: ["서툴러지게", "해결되게", "적응하게", "외면하게"],
+                optionTranslations: ["ឱ្យកាន់តែមិនស្ទាត់", "ឱ្យបានដោះស្រាយ", "ឱ្យសម្របខ្លួនបាន", "ឱ្យព្រងើយកន្តើយ"],
+                answerIndex: 2,
+                pronunciation: "ហានគូគេ អុនដុល មុនវ៉ាវ៉ា ម៉េអ៊ូន អ៊ុមស៊ីគេ ប៉ាលី ចុករ្យុងហាកេ ហារ្យ៉ម៉ន ឆាជូ គ្យ៉ងហមហេ ពូនឺន កស៊ី ឆូកស្មីដា។",
+                explanation: "ពាក្យ '적응하다' (សម្របខ្លួន) ស័ក្តិសមបំផុតជាមួយពាក្យ '한국 생활' (ជីវិតរស់នៅកូរ៉េ), '온돌 문화' (វប្បធម៌កម្ដៅ Ondol) និង '매운 음식' (ម្ហូបហឹរ)។",
+                wordBreakdown: [
+                    { ko: "온돌", km: "កម្ដៅកម្រាលឥដ្ឋកូរ៉េ" },
+                    { ko: "적응하다", km: "សម្របខ្លួន" },
+                    { ko: "경험하다", km: "សាកល្បង/ឆ្លងកាត់" }
+                ],
+                grammar: "វេយ្យាករណ៍ -려고 하다 (មានបំណងចង់...) ប្រើជាមួយ 적응하다 ក្លាយជា 적응하려면 (ប្រសិនបើចង់សម្របខ្លួន...)។"
+            },
+            {
+                id: 5,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "아직 한국어 발음이 (   ) 가끔 마트에서 직원과 오해가 생깁니다.",
+                translation: "ដោយសារតែការបញ្ចេញសំឡេងភាសាកូរ៉េនៅ (   ) ពេលខ្លះបង្កឱ្យមានការយល់ច្រឡំជាមួយបុគ្គលិកនៅផ្សារទំនើប។",
+                options: ["익숙해서", "서툴러서", "편안해서", "정확해서"],
+                optionTranslations: ["ព្រោះស៊ាំ/ស្ទាត់", "ព្រោះមិនទាន់ស្ទាត់/ខ្ចី", "ព្រោះផាសុកភាព", "ព្រោះត្រឹមត្រូវច្បាស់លាស់"],
+                answerIndex: 1,
+                pronunciation: "អាជីក ហានគូកកូ បារឺមី ស៊ូធុលឡរស៊រ កាគឹម ម៉ាថឺអេស៊រ ជីវ៉នវ៉ា អូហេកា សេងគីមនីដា។",
+                explanation: "ពាក្យ '서툴다' (មិនទាន់ស្ទាត់ជំនាញ / ខ្ចីដៃ) ប្រើសម្រាប់បង្ហាញពីសមត្ថភាព ឬភាសាដែលនៅទន់ខ្សោយ ធ្វើឱ្យមានការយល់ច្រឡំ (오해)។",
+                wordBreakdown: [
+                    { ko: "발음", km: "ការបញ្ចេញសំឡេង" },
+                    { ko: "서툴다", km: "មិនទាន់ស្ទាត់/ខ្ចី" },
+                    { ko: "오해", km: "ការយល់ច្រឡំ" }
+                ],
+                grammar: "-서툴다 ជាគុណនាម/កិរិយាសព្ទមិនប្រក្រតី (르-불규칙)។ នៅពេលបូកជាមួយ 어서 វាក្លាយជា 서툴러서។"
+            },
+            {
+                id: 6,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "한국에서 친구들과 함께 지내면서 서로 (   ) 이제는 가족처럼 느껴집니다.",
+                translation: "ការរស់នៅជាមួយមិត្តភក្តិនៅប្រទេសកូរ៉េ ធ្វើឱ្យពួកយើង (   ) គ្នាទៅវិញទៅមក រហូតដល់ពេលនេះមានអារម្មណ៍ដូចជាគ្រួសារតែមួយ។",
+                options: ["오해해서", "갈등을 겪느라고", "정이 들어서", "오해하느라고"],
+                optionTranslations: ["ព្រោះតែយល់ច្រឡំ", "ព្រោះតែរវល់មានជម្លោះ", "ព្រោះតែមានចិត្តស្រឡាញ់/រឹតចំណងមេត្រី", "ព្រោះតែរវល់យល់ច្រឡំ"],
+                answerIndex: 2,
+                pronunciation: "ហានគូគេស៊រ ឈីនគូឌុលហ្គា ហាំកេ ឈីណេមីយ៉នស៊រ ស៊រ៉ូ ឆង់អ៊ី ឌឺរ៉ស៊រ អ៊ីជេនឺន កាជុកឆរ៉ុម នឺគ្យ៉ជីមនីដា។",
+                explanation: "ឃ្លា '정이 들다' (រឹតចំណងមេត្រី / មានចិត្តស្រឡាញ់ / ស្និទ្ធស្នាល) ប្រើចំពោះការរស់នៅជាមួយគ្នាយូរៗទៅ ហើយបង្កើតបានជាមនោសញ្ចេតនាជ្រាលជ្រៅដូចគ្រួសារ។",
+                wordBreakdown: [
+                    { ko: "함께 지내다", km: "រស់នៅជាមួយគ្នា" },
+                    { ko: "정이 들다", km: "មានចិត្តស្រឡាញ់/ស្និទ្ធស្នាល" },
+                    { ko: "가족처럼", km: "ដូចជាគ្រួសារ" }
+                ],
+                grammar: "ឃ្លាពាក្យសព្ទ 정 (ចិត្តស្រឡាញ់/មនោសញ្ចេតនា) + 들다 (ចូល/កើតមាន) -> 정이 들다។"
+            },
+            {
+                id: 7,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "새로운 기계는 사용을 (   ) 사용법이 복잡해서 적응이 잘 안 됩니다.",
+                translation: "ម៉ាស៊ីនថ្មីៗ កាន់តែ (   ) ព្រោះតែវិធីប្រើប្រាស់ស្មុគស្មាញពេក ទើបមិនងាយស៊ាំសោះ។",
+                options: ["하느라고", "할수록", "하게 되느라고", "할지라도"],
+                optionTranslations: ["ព្រោះតែរវល់ប្រើ", "កាន់តែប្រើ កាន់តែ...", "ព្រោះតែបានប្រើប្រាស់", "ទោះបីជាប្រើក៏ដោយ"],
+                answerIndex: 1,
+                pronunciation: "សេរ៉ូអ៊ូន គីគ្យេនឺន សាយុងអ៊ុល ហាលស៊ូរុក សាយុងបប់ភី ពុកចាបហេដស៊រ ចុករ្យុងអ៊ី ឆាល អាន ឌេមនីដា។",
+                explanation: "ការប្រើប្រាស់ '-을수록' បង្ហាញពីស្ថានភាពដែលកាន់តែប្រើប្រាស់ ស្ថានភាពស្មុគស្មាញក៏កាន់តែលេចឡើងច្បាស់ទៅៗ។",
+                wordBreakdown: [
+                    { ko: "새로운 기계", km: "ម៉ាស៊ីនថ្មី" },
+                    { ko: "사용법", km: "របៀបប្រើប្រាស់" },
+                    { ko: "복잡하다", km: "ស្មុគស្មាញ" }
+                ],
+                grammar: "사용을 하다 + -ㄹ수록 -> 사용할수록 (កាន់តែប្រើប្រាស់)។"
+            },
+            {
+                id: 8,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "직장 생활을 잘하기 위해서는 직장 동료들의 가치관이나 사정을 잘 (   ) 것이 중요합니다.",
+                translation: "ដើម្បីធ្វើការងារបានល្អ ការយល់ដឹងឱ្យបានច្បាស់ពី (   ) ឬស្ថានភាពរបស់មិត្តរួមការងារគឺជារឿងសំខាន់ណាស់។",
+                options: ["무시하는", "거절하는", "이해하는", "오해하는"],
+                optionTranslations: ["ការមើលងាយ", "ការបដិសេធ", "ការយល់ចិត្ត/ការយល់ដឹង", "ការយល់ច្រឡំ"],
+                answerIndex: 2,
+                pronunciation: "ឈីកចាំង ស៊េងហ្វារឺល ឆាលហាកី វីហេស៊នឺន ឈីកចាំង ដុងរ្យ៉ូឌូគី កាឈីគ្វានីណា សាចង់អ៊ុល ឆាល អ៊ីហេហានឺន កស៊ី ឈូយូហាមនីដា។",
+                explanation: "ពាក្យ '이해하다' (យល់ចិត្ត/យល់ដឹង) ស័ក្តិសមជាមួយពាក្យ '사정' (ស្ថានភាព) និង '가치관' (តម្លៃជីវិត) របស់មិត្តរួមការងារ។",
+                wordBreakdown: [
+                    { ko: "직장 동료", km: "មិត្តរួមការងារ" },
+                    { ko: "가치관", km: "តម្លៃជីវិត/ទស្សនៈ" },
+                    { ko: "사정을 잘 알다/이해하다", km: "យល់ច្បាស់ពីស្ថានភាព" }
+                ],
+                grammar: "កិរិយាសព្ទ + 는 것 (ការធ្វើសកម្មភាពអ្វីមួយ)៖ ប្តូរកិរិយាសព្ទឱ្យទៅជានាម។ 이해하다 -> 이해하는 것 (ការយល់ចិត្ត)។"
+            },
+            {
+                id: 9,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "회사 업무를 (   ) 연락을 드리지 못했습니다. 정말 죄송합니다.",
+                translation: "ដោយសារតែ (   ) ការងារក្រុមហ៊ុន ទើបខ្ញុំមិនបានទាក់ទងទៅ។ ខ្ញុំសុំទោសពិតមែន។",
+                options: ["파악할수록", "파악하느라고", "알아볼수록", "알아보느라고"],
+                optionTranslations: ["កាន់តែក្តាប់ការងារបានច្បាស់", "ព្រោះតែរវល់ក្តាប់/ស្វែងយល់ការងារ", "កាន់តែស៊ើបសួរ", "ព្រោះតែរវល់ស៊ើបសួរ"],
+                answerIndex: 1,
+                pronunciation: "ហ្វេសា អំមូរឺល បាអាកហានឺរ៉ាហ្គោ យ៉លឡាកអ៊ុល ឌឺរីជី មុតថេតស្មីដា។ ឆង់ម៉ាល ឆយសុងហាមនីដា។",
+                explanation: "ពាក្យ '파악하다' មានន័យថាក្តាប់ស្ថានភាព/ការងារបានច្បាស់។ បូកជាមួយ '-느라고' បង្ហាញពីការរវល់ក្តាប់ការងារថ្មី ទើបគ្មានពេលទាក់ទងទៅ (លទ្ធផលអវិជ្ជមាន)។",
+                wordBreakdown: [
+                    { ko: "업무", km: "ភារកិច្ច/ការងារ" },
+                    { ko: "파악하다", km: "ក្តាប់ឱ្យជាប់/ស្វែងយល់ច្បាស់" },
+                    { ko: "연락을 드리다", km: "ទាក់ទងទៅ (ពាក្យគួរសម)" }
+                ],
+                grammar: "업무를 파악하다 + 느라고 -> 업무를 파악하느라고 (ព្រោះតែរវល់ស្វែងយល់ និងក្តាប់ការងារក្រុមហ៊ុន)។"
+            },
+            {
+                id: 10,
+                section: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "낯선 환경에서 오는 스트레스를 잘 (   ) 건강한 한국 생활을 할 수 있습니다.",
+                translation: "លុះត្រាតែយើង (   ) ភាពតានតឹង (Stress) ដែលកើតចេញពីបរិស្ថានប្លែកថ្មីឱ្យបានល្អ ទើបអាចរស់នៅប្រទេសកូរ៉េប្រកបដោយសុខភាពល្អ។",
+                options: ["방치해야", "극복해야", "축적해야", "포기해야"],
+                optionTranslations: ["ត្រូវតែទុកចោល", "ត្រូវតែជម្នះ/យកឈ្នះ", "ត្រូវតែសន្សំទុក", "ត្រូវតែបោះបង់"],
+                answerIndex: 1,
+                pronunciation: "ណាត់សង់ ហ្វាង្យ៉ងអេស៊រ អូនឺន ស៊ឺថឺរេស្ទឺរឺល ឆាល គឹកពុកហែយ៉ា គន់ខាងហាន ហានគុក ស៊េងហ្វារឺល ហាល ស៊ូ អ៊ីតស្មីដា។",
+                explanation: "ពាក្យ '극복하다' (ជម្នះ/យកឈ្នះ/ចម្លងផុត) ត្រូវបានប្រើប្រាស់ជាមួយពាក្យ '스트레스' (Stress) ឬ '어려움' (ភាពលំបាក)។",
+                wordBreakdown: [
+                    { ko: "낯선 환경", km: "បរិស្ថានប្លែកថ្មី" },
+                    { ko: "스트레스", km: "ភាពតានតឹង (Stress)" },
+                    { ko: "극복하다", km: "ជម្នះ/យកឈ្នះ" }
+                ],
+                grammar: "វេយ្យាករណ៍ -아야/어야 하다 (ត្រូវតែ...)៖ 극복하다 + 해야 하다 -> 극복해야 (លុះត្រាតែជម្នះបាន...)។"
+            },
+
+            // --- SECTION 2: READING COMPREHENSION (11-25) ---
+            // Passage A (Q11-Q13)
+            {
+                id: 11,
+                section: "ការអានយល់ន័យ",
+                passage: "저는 한국에 온 지 1년이 되었습니다. 처음 한국에 왔을 때는 베트남과 날씨도 다르고 음식도 너무 매워서 한국 생활에 적응하기가 매우 힘들었습니다. 특히 매운 김치를 먹을 때마다 눈물이 날 정도였습니다. 하지만 직장 동료들이 저를 위해 매번 안 매운 음식을 소개해 주거나 맛있는 식당을 같이 가 주었습니다. 동료들의 배려 덕분에 저는 매운 음식에 조금씩 적응하기 시작했습니다. 지금은 김치찌개도 아주 잘 먹고, 한국 사람들과 대화하는 것도 아주 즐겁습니다. 한국 동료들과 자주 대화를 나눌수록 한국어 실력도 늘고 정도 많이 들었습니다.",
+                question: "이 글의 내용과 일치하는 것은 무엇입니까?",
+                translation: "តើខ្លឹមសារមួយណាដែលត្រូវគ្នានឹងអត្ថបទខាងលើ?",
+                options: [
+                    "저는 지금도 매운 음식을 전혀 먹지 못합니다.",
+                    "직장 동료들은 저의 식성에 무관심했습니다.",
+                    "동료들의 배려 덕분에 매운 음식에 적응할 수 있었습니다.",
+                    "한국에 온 지 얼마 안 돼서 김치찌개를 잘 먹었습니다."
+                ],
+                optionTranslations: [
+                    "ខ្ញុំនៅតែមិនអាចញ៉ាំម្ហូបហឹរបានទាល់តែសោះរហូតដល់សព្វថ្ងៃ។",
+                    "មិត្តរួមការងារមិនបានអើពើចំពោះចំណង់ចំណូលចិត្តញ៉ាំរបស់ខ្ញុំឡើយ។",
+                    "ដោយសារការយកចិត្តទុកដាក់ពីមិត្តរួមការងារ ទើបខ្ញុំអាចសម្របខ្លួនញ៉ាំម្ហូបហឹរបាន។",
+                    "ទើបតែមកដល់កូរ៉េដំបូង ខ្ញុំក៏ញ៉ាំស៊ុបគីមឈីបានយ៉ាងឆ្ងាញ់ទៅហើយ។"
+                ],
+                answerIndex: 2,
+                pronunciation: "អានអត្ថបទ៖ ខ្ញុំមកដល់កូរ៉េបាន១ឆ្នាំហើយ... ផ្អែកលើអត្ថបទ '동료들의 배려 덕분에 저는 매운 음식에 조금씩 적응하기 시작했습니다' (ដោយសារការយោគយល់ពីមិត្តរួមការងារ ទើបខ្ញុំចាប់ផ្តើមសម្របខ្លួននឹងម្ហូបហឹរបានបន្តិចម្តងៗ)។",
+                explanation: "អត្ថបទបញ្ជាក់ច្បាស់ថា ដោយសារការជួយយកចិត្តទុកដាក់ពីមិត្តរួមការងារ (សហសេវិក) ទើបអ្នកសរសេរអាចសម្របខ្លួននឹងអាហារហឹរបាន។",
+                wordBreakdown: [
+                    { ko: "배려", km: "ការយកចិត្តទុកដាក់/ការយោគយល់" },
+                    { ko: "일치하다", km: "ត្រូវគ្នា/ស្របគ្នា" },
+                    { ko: "덕분에", km: "ដោយសារតែគុណបំណាច់" }
+                ],
+                grammar: "នាម + 덕분에 (ដោយសារតែ... - ក្នុងន័យវិជ្ជមាន)៖ ប្រើដើម្បីបង្ហាញការដឹងគុណចំពោះសកម្មភាពណាមួយ។"
+            },
+            {
+                id: 12,
+                section: "ការអានយល់ន័យ",
+                passage: "저는 한국에 온 지 1년이 되었습니다. 처음 한국에 왔을 때는 베트남과 날씨도 다르고 음식도 너무 매워서 한국 생활에 적응하기가 매우 힘들었습니다. 특히 매운 김치를 먹을 때마다 눈물이 날 정도였습니다. 하지만 직장 동료들이 저를 위해 매번 안 매운 음식을 소개해 주거나 맛있는 식당을 같이 가 주었습니다. 동료들의 배려 덕분에 저는 매운 음식에 조금씩 적응하기 시작했습니다. 지금은 김치찌개도 아주 잘 먹고, 한국 사람들과 대화하는 것도 아주 즐겁습니다. 한국 동료들과 자주 대화를 나눌수록 한국어 실력도 늘고 정도 많이 들었습니다.",
+                question: "제가 한국 생활에 적응하는 데 가장 큰 도움을 준 사람들은 누구입니까?",
+                translation: "តើនរណាជាអ្នកជួយជ្រោមជ្រែងខ្លាំងបំផុតដល់ការសម្របខ្លួនរស់នៅកូរ៉េរបស់ខ្ញុំ?",
+                options: [
+                    "고향에 있는 가족들",
+                    "직장 동료들",
+                    "베트남 친구들",
+                    "한국어 선생님"
+                ],
+                optionTranslations: [
+                    "គ្រួសារនៅឯស្រុកកំណើត",
+                    "មិត្តរួមការងារ (សហសេវិក)",
+                    "មិត្តភក្តិជនជាតិវៀតណាម",
+                    "គ្រូបង្រៀនភាសាកូរ៉េ"
+                ],
+                answerIndex: 1,
+                pronunciation: "ឆេកា ហានគុក ស៊េងហ្វារ៉េ ចុករ្យុងហានឺន ដេ កាចាំង ឃឺន ដូអ៊ូមប៊ុល ជូន សារ៉ាមឌុលរឺន នូគូអ៊ីមនីកា?",
+                explanation: "នៅក្នុងអត្ថបទបានរៀបរាប់យ៉ាងច្រើនអំពី '직장 동료들' (មិត្តរួមការងារ) ដែលតែងតែនាំទៅញ៉ាំអី និងណែនាំហាងអាហារឆ្ងាញ់ៗ។",
+                wordBreakdown: [
+                    { ko: "가장 큰 도움", km: "ជំនួយដ៏ធំបំផុត" },
+                    { ko: "직장 동료", km: "មិត្តរួមការងារ" }
+                ],
+                grammar: "កិរិយាសព្ទ + 는 데 (នៅក្នុងការធ្វើសកម្មភាពអ្វីមួយ)៖ 적응하는 데 (នៅក្នុងការសម្របខ្លួន)។"
+            },
+            {
+                id: 13,
+                section: "ការអានយល់ន័យ",
+                passage: "저는 한국에 온 지 1년이 되었습니다. 처음 한국에 왔을 때는 베트남과 날씨도 다르고 음식도 너무 매워서 한국 생활에 적응하기가 매우 힘들었습니다. 특히 매운 김치를 먹을 때마다 눈물이 날 정도였습니다. 하지만 직장 동료들이 저를 위해 매번 안 매운 음식을 소개해 주거나 맛있는 식당을 같이 가 주었습니다. 동료들의 배려 덕분에 저는 매운 음식에 조금씩 적응하기 시작했습니다. 지금은 김치찌개도 아주 잘 먹고, 한국 사람들과 대화하는 것도 아주 즐겁습니다. 한국 동료들과 자주 대화를 나눌수록 한국어 실력도 늘고 정도 많이 들었습니다.",
+                question: "글쓴이가 동료들과 자주 대화를 나눌 때 생긴 긍정적인 변화는 무엇입니까?",
+                translation: "តើមានការផ្លាស់ប្តូរជាវិជ្ជមានអ្វីខ្លះកើតឡើងនៅពេលដែលអ្នកសរសេរជជែកគ្នាជាមួយសហសេវិកជាញឹកញាប់?",
+                options: [
+                    "한국 생활을 포기하게 되었다.",
+                    "고향 날씨를 더 그리워하게 되었다.",
+                    "한국어 실력이 늘고 정이 많이 들었다.",
+                    "매운 음식을 아예 못 먹게 되었다."
+                ],
+                optionTranslations: [
+                    "សម្រេចចិត្តបោះបង់ចោលការរស់នៅកូរ៉េ។",
+                    "កាន់តែនឹករលឹកដល់អាកាសធាតុស្រុកកំណើត។",
+                    "សមត្ថភាពភាសាកូរ៉េកាន់តែប្រសើរឡើង និងបង្កើតក្តីស្និទ្ធស្នាលយ៉ាងខ្លាំង។",
+                    "ក្លាយជាមិនអាចញ៉ាំអាហារហឹរបានទាល់តែសោះ។"
+                ],
+                answerIndex: 2,
+                pronunciation: "គុលស៊ឺនអ៊ីកា ដុងរ្យ៉ូឌុលហ្គា ឆាជូ ឌេវ៉ារឺល ណានុល តេ សេង់គីន ឃឹងចង់ចូគីន ប្យ៉នវ៉ានឺន មុតស៊ីមនីកា?",
+                explanation: "ឃ្លាចុងក្រោយនៃអត្ថបទបញ្ជាក់ថា៖ '자주 대화를 나눌수록 한국어 실력도 늘고 정도 많이 들었습니다' (កាន់តែជជែកគ្នា សមត្ថភាពភាសាកូរ៉េកាន់តែរីកចម្រើន និងកាន់តែស្និទ្ធស្នាល)។",
+                wordBreakdown: [
+                    { ko: "긍정적 변화", km: "ការផ្លាស់ប្តូរជាវិជ្ជមាន" },
+                    { ko: "실력이 늘다", km: "កើនឡើងសមត្ថភាព" },
+                    { ko: "정이 들다", km: "ស្និទ្ធស្នាល/មានចិត្តស្រឡាញ់" }
+                ],
+                grammar: "វេយ្យាករណ៍ -(으)ㄹ수록 (កាន់តែ... កាន់តែ...) បង្ហាញទំនាក់ទំនងរវាងសកម្មភាពជជែក និងការកើនឡើងសមត្ថភាពភាសា។"
+            },
+
+            // Passage B (Q14-Q16)
+            {
+                id: 14,
+                section: "ការអានយល់ន័យ",
+                passage: "한국 사회에 적응하기 위해 가장 노력해야 할 부분 중 하나는 존댓말과 언어 예절입니다. 외국인들은 한국어를 공부할 때 보통 반말과 존댓말의 차이를 잘 이해하지 못해 윗사람에게 반말을 쓰는 실수를 하기도 합니다. 한국어는 말하는 상대방의 나이나 지위에 따라 어휘나 조사가 달라지기 때문에 상대방을 존중하는 어조를 사용할수록 대인 관계가 원만해집니다. 따라서 상황에 맞는 표현을 배우느라고 힘들더라도 초기에 확실히 공부해 두는 것이 장기적인 정착에 도움이 됩니다.",
+                question: "외국인들이 한국어 언어 예절에서 자주 하는 실수는 무엇입니까?",
+                translation: "តើកំហុសអ្វីខ្លះដែលជនបរទេសតែងតែប្រព្រឹត្តនៅក្នុងក្រមសីលធម៌ភាសាកូរ៉េ?",
+                options: [
+                    "한국 사람과 전혀 대화하지 않는 것",
+                    "윗사람에게 반말을 사용하는 것",
+                    "친구에게 지나치게 존댓말만 쓰는 것",
+                    "한국 음식을 거절하는 것"
+                ],
+                optionTranslations: [
+                    "ការមិននិយាយរកជនជាតិកូរ៉េទាល់តែសោះ។",
+                    "ការប្រើប្រាស់ពាក្យគ្មានគួរសម (반말) ជាមួយមនុស្សចាស់/ថ្នាក់លើ។",
+                    "ការប្រើតែពាក្យគួរសមជ្រុលពេកជាមួយមិត្តភក្តិ។",
+                    "ការបដិសេធមិនញ៉ាំអាហារកូរ៉េ។"
+                ],
+                answerIndex: 1,
+                pronunciation: "វ៉េគូគីនឌុលរី ហានគូកកូ អនអូ យ៉េឆុលរេស៊រ ឆាជូ ហានឺន ស៊ីលស៊ូនឺន មុតស៊ីមនីកា?",
+                explanation: "ផ្អែកលើអត្ថបទ៖ '보통 반말과 존댓말의 차이를 잘 이해하지 못해 윗사람에게 반말을 쓰는 실수를 하기도 합니다' (ភាគច្រើនមិនយល់ពីភាពខុសគ្នារវាងពាក្យធម្មតានិងពាក្យគួរសម ទើបភ្លាត់ប្រើប្រាស់ពាក្យធម្មតាជាមួយថ្នាក់លើ)។",
+                wordBreakdown: [
+                    { ko: "반말", km: "ពាក្យធម្មតា (គ្មានគួរសម)" },
+                    { ko: "윗사람", km: "មនុស្សចាស់/ថ្នាក់លើ" },
+                    { ko: "실수", km: "កំហុសឆ្គង" }
+                ],
+                grammar: "កិរិយាសព្ទ + 기(도) 하다 (ពេលខ្លះក៏ធ្វើអ្វីមួយដែរ)៖ 실수를 하기도 합니다 (ពេលខ្លះក៏ធ្វើឱ្យមានកំហុសឆ្គងដែរ)។"
+            },
+            {
+                id: 15,
+                section: "ការអានយល់ន័យ",
+                passage: "한국 사회에 적응하기 위해 가장 노력해야 할 부분 중 하나는 존댓말과 언어 예절입니다. 외국인들은 한국어를 공부할 때 보통 반말과 존댓말의 차이를 잘 이해하지 못해 윗사람에게 반말을 쓰는 실수를 하기도 합니다. 한국어는 말하는 상대방의 나이나 지위에 따라 어휘나 조사가 달라지기 때문에 상대방을 존중하는 어조를 사용할수록 대인 관계가 원만해집니다. 따라서 상황에 맞는 표현을 배우느라고 힘들더라도 초기에 확실히 공부해 두는 것이 장기적인 정착에 도움이 됩니다.",
+                question: "한국어에서 상대방을 존중하는 어조를 사용할수록 어떤 효과가 있습니까?",
+                translation: "នៅក្នុងភាសាកូរ៉េ នៅពេលដែលយើងកាន់តែប្រើប្រាស់ពាក្យគួរសម និងគោរពដល់ដៃគូសន្ទនា តើទទួលបានផលល្អអ្វីខ្លះ?",
+                options: [
+                    "스트레스가 더 많이 쌓인다.",
+                    "회사에서 급여가 깎인다.",
+                    "대인 관계가 원만해진다.",
+                    "한국 친구를 사귀기 힘들어진다."
+                ],
+                optionTranslations: [
+                    "ស្ត្រេសកាន់តែច្រើនឡើងៗ។",
+                    "ត្រូវកាត់ប្រាក់ខែនៅក្រុមហ៊ុន។",
+                    "ទំនាក់ទំនងរវាងបុគ្គល (មិត្តភក្តិ/សហសេវិក) កាន់តែល្អប្រសើរ និងរលូន។",
+                    "កាន់តែពិបាករាប់អានមិត្តភក្តិកូរ៉េ។"
+                ],
+                answerIndex: 2,
+                pronunciation: "ហានគូកកូអេស៊រ សាំងដេបាំងអ៊ុល ឆុនជុងហានឺន អូជោរឺល សាយុងហាលស៊ូរុក អត់ទន់ ហ្យ៉កក្វាកា អ៊ីតស្មីកា?",
+                explanation: "អត្ថបទបានចែងថា៖ '상대방을 존중하는 어조를 사용할수록 대인 관계가 원만해집니다' (កាន់តែប្រើប្រាស់សម្តីផ្អែមល្ហែមគួរសម ទំនាក់ទំនងអន្តរបុគ្គលកាន់តែរលូន និងមានភាពចុះសម្រុងល្អ)។",
+                wordBreakdown: [
+                    { ko: "대인 관계", km: "ទំនាក់ទំនងអន្តរបុគ្គល" },
+                    { ko: "원만하다", km: "រលូន/ល្អប្រសើរ/ចុះសម្រុង" },
+                    { ko: "어조", km: "ទឹកដមសំឡេង/សម្តី" }
+                ],
+                grammar: "គុណនាម + 아/어지다 (ប្រែជា... / ក្លាយជា...)៖ 원만하다 + 해지다 -> 원만해지다 (ប្រែជារលូនល្អ)។"
+            },
+            {
+                id: 16,
+                section: "ការអានយល់ន័យ",
+                passage: "한국 사회에 적응하기 위해 가장 노력해야 할 부분 중 하나는 존댓말과 언어 예절입니다. 외국인들은 한국어를 공부할 때 보통 반말과 존댓말의 차이를 잘 이해하지 못해 윗사람에게 반말을 쓰는 실수를 하기도 합니다. 한국어는 말하는 상대방의 나이나 지위에 따라 어휘나 조사가 달라지기 때문에 상대방을 존중하는 어조를 사용할수록 대인 관계가 원만해집니다. 따라서 상황에 맞는 표현을 배우느라고 힘들더라도 초기에 확실히 공부해 두는 것이 장기적인 정착에 도움이 됩니다.",
+                question: "글쓴이가 힘들더라도 초기에 상황에 맞는 표현을 공부해 두라고 권장하는 이유는 무엇입니까?",
+                translation: "តើហេតុអ្វីបានជាអ្នកសរសេរណែនាំឱ្យខិតខំរៀនសូត្រការប្រើប្រាស់ពាក្យសមស្របតាំងពីដំបូង ទោះបីជាលំបាកក៏ដោយ?",
+                options: [
+                    "빨리 고향으로 돌아가기 위해서",
+                    "장기적인 한국 정착에 도움이 되기 때문에",
+                    "어려운 시험을 통과하지 않기 위해서",
+                    "의사소통을 피하기 위해서"
+                ],
+                optionTranslations: [
+                    "ដើម្បីឆាប់បានត្រឡប់ទៅស្រុកកំណើតវិញ។",
+                    "ពីព្រោះវាជាជំនួយដ៏ធំសម្រាប់ការតាំងទីលំនៅរស់នៅកូរ៉េរយៈពេលវែង។",
+                    "ដើម្បីកុំឱ្យធ្លាក់ការប្រឡងពិបាកៗ។",
+                    "ដើម្បីចៀសវាងការប្រាស្រ័យទាក់ទងគ្នា។"
+                ],
+                answerIndex: 1,
+                pronunciation: "គុលស៊ឺនអ៊ីកា ហ៊ីមឌឺរ៉ូដូ ឆូគីយ៉េ សាំងហ្វាង៉េ ម៉ាត់នឺន ផ្យូហ្យ៉នអ៊ុល គុងពូហេ ឌូរ៉ាហ្គោ គ្វនចាំងហានឺន អ៊ីយូនឺន មុតស៊ីមនីកា?",
+                explanation: "ផ្អែកលើប្រយោគចុងក្រោយ៖ '초기에 확실히 공부해 두는 것이 장기적인 정착에 도움이 됩니다' (ការខំរៀនឱ្យប្រាកដប្រជាតាំងពីដំបូង ជួយសម្រួលដល់ការរស់នៅរយៈពេលវែង)។",
+                wordBreakdown: [
+                    { ko: "초기", km: "ដំណាក់កាលដំបូង" },
+                    { ko: "장기적인 정착", km: "ការតាំងទីលំនៅរយៈពេលវែង" },
+                    { ko: "권장하다", km: "ណែនាំ/លើកទឹកចិត្ត" }
+                ],
+                grammar: "វេយ្យាករណ៍ -느라고 (ព្រោះតែរវល់...) ប្រើក្នុងឃ្លា '배우느라고 힘들더라도' បង្ហាញពីភាពលំបាកដោយសារតែខំប្រឹងរៀន។"
+            },
+
+            // Passage C (Q17-Q19)
+            {
+                id: 17,
+                section: "ការអានយល់ន័យ",
+                passage: "한국의 주거 문화 중 대표적인 것은 온돌입니다. 온돌은 방바닥을 따뜻하게 하여 추운 겨울을 따뜻하게 보낼 수 있게 해 줍니다. 많은 외국인들은 침대 생활에 익숙해져 있어서 처음에 바닥에 이불을 깔고 자는 온돌 문화가 매우 낯설고 불편하게 느껴집니다. 저 또한 처음 한국 기숙사에서 잘 때 바닥이 딱딱해서 잠을 잘 자지 못했습니다. 그러나 방바닥 온도를 올릴수록 몸이 따뜻해지고 피로가 풀리는 것을 경험하면서 지금은 온돌방을 침대보다 더 좋아하게 되었습니다. 문화 차이는 처음에는 힘들지만 익숙해질수록 더 큰 매력으로 다가옵니다.",
+                question: "이 글의 제목으로 가장 적절한 것은 무엇입니까?",
+                translation: "តើចំណងជើងមួយណាដែលស័ក្តិសមបំផុតសម្រាប់អត្ថបទខាងលើ?",
+                options: [
+                    "한국의 겨울 스포츠 소개",
+                    "내가 경험한 한국의 온돌 문화와 적응",
+                    "침대 가구의 장점과 단점",
+                    "기숙사 방을 깨끗이 청소하는 방법"
+                ],
+                optionTranslations: [
+                    "ការណែនាំអំពីកីឡារដូវរងានៅកូរ៉េ",
+                    "បទពិសោធន៍របស់ខ្ញុំជាមួយវប្បធម៌ Ondol និងការសម្របខ្លួន",
+                    "ចំណុចខ្លាំង និងចំណុចខ្សោយនៃគ្រែគេង",
+                    "វិធីសម្អាតបន្ទប់ស្នាក់នៅរួមឱ្យបានស្អាត"
+                ],
+                answerIndex: 1,
+                pronunciation: "អ៊ី គូកី ឆេម៉ុកគូរ៉ូ កាចាំង ឆុកចុលហាន កស៊ីន មុតស៊ីមនីកា?",
+                explanation: "អត្ថបទទាំងមូលនិយាយអំពីបទពិសោធន៍ផ្ទាល់ខ្លួនរបស់ជនបរទេសម្នាក់ក្នុងការសម្របខ្លួនទៅនឹងប្រព័ន្ធកម្តៅកម្រាលឥដ្ឋ '온돌' (Ondol) របស់កូរ៉េ។",
+                wordBreakdown: [
+                    { ko: "주거 문화", km: "វប្បធម៌រស់នៅ/ផ្ទះសំបែង" },
+                    { ko: "방바닥", km: "កម្រាលឥដ្ឋនៅក្នុងបន្ទប់" },
+                    { ko: "적응", km: "ការសម្របខ្លួន" }
+                ],
+                grammar: "គុណនាម + 게 하다 (ធ្វើឱ្យ...)៖ 방바닥을 따뜻하게 하여 (ធ្វើឱ្យកម្រាលឥដ្ឋមានភាពកក់ក្តៅ)។"
+            },
+            {
+                id: 18,
+                section: "ការអានយល់ន័យ",
+                passage: "한국의 주거 문화 중 대표적인 것은 온돌입니다. 온돌은 방바닥을 따뜻하게 하여 추운 겨울을 따뜻하게 보낼 수 있게 해 줍니다. 많은 외국인들은 침대 생활에 익숙해져 있어서 처음에 바닥에 이불을 깔고 자는 온돌 문화가 매우 낯설고 불편하게 느껴집니다. 저 또한 처음 한국 기숙사에서 잘 때 바닥이 딱딱해서 잠을 잘 자지 못했습니다. 그러나 방바닥 온도를 올릴수록 몸이 따뜻해지고 피로가 풀리는 것을 경험하면서 지금은 온돌방을 침대보다 더 좋아하게 되었습니다. 문화 차이는 처음에는 힘들지만 익숙해질수록 더 큰 매력으로 다가옵니다.",
+                question: "글쓴이가 처음에 기숙사에서 잠을 잘 자지 못한 이유는 무엇입니까?",
+                translation: "តើហេតុអ្វីបានជាដំបូងឡើយ អ្នកសរសេរមិនអាចគេងលក់ស្រួលនៅក្នុងបន្ទប់ស្នាក់នៅរួម?",
+                options: [
+                    "방안이 너무 추워서",
+                    "바닥이 딱딱하고 침대가 없어서",
+                    "옆방의 소음이 너무 시끄러워서",
+                    "고향 생각이 많이 나서"
+                ],
+                optionTranslations: [
+                    "ដោយសារតែនៅក្នុងបន្ទប់ត្រជាក់ពេក។",
+                    "ដោយសារតែកម្រាលឥដ្ឋរឹងពេក និងមិនមានគ្រែគេង។",
+                    "ដោយសារតែបន្ទប់ក្បែរខាងបង្កសំឡេងរំខានខ្លាំងពេក។",
+                    "ដោយសារតែនឹករលឹកដល់ស្រុកកំណើតខ្លាំងពេក។"
+                ],
+                answerIndex: 1,
+                pronunciation: "គុលស៊ឺនអ៊ីកា ឆូគីយ៉េ គីស៊ុកសាអេស៊រ ចាមឺល ឆាល ឆាជី មុតថាន អ៊ីយូនឺន មុតស៊ីមនីកា?",
+                explanation: "អត្ថបទបានរៀបរាប់ច្បាស់ថា៖ '바닥이 딱딱해서 잠을 잘 자지 못했습니다' (ដោយសារតែកម្រាលឥដ្ឋរឹងពេក ទើបគេងមិនសូវលក់)។",
+                wordBreakdown: [
+                    { ko: "기숙사", km: "អន្តេវាសិកដ្ឋាន/បន្ទប់ស្នាក់នៅរួម" },
+                    { ko: "딱딱하다", km: "រឹង" }
+                ],
+                grammar: "គុណនាម + អាយ៉ូ/អរយ៉ូ បូករួមនឹងហេតុផល៖ 딱딱해서 (ពីព្រោះតែរឹងខ្លាំង)។"
+            },
+            {
+                id: 19,
+                section: "ការអានយល់ន័យ",
+                passage: "한국의 주거 문화 중 대표적인 것은 온돌입니다. 온돌은 방바닥을 따뜻하게 하여 추운 겨울을 따뜻하게 보낼 수 있게 해 줍니다. 많은 외국인들은 침대 생활에 익숙해져 있어서 처음에 바닥에 이불을 깔고 자는 온돌 문화가 매우 낯설고 불편하게 느껴집니다. 저 또한 처음 한국 기숙사에서 잘 때 바닥이 딱딱해서 잠을 잘 자지 못했습니다. 그러나 방바닥 온도를 올릴수록 몸이 따뜻해지고 피로가 풀리는 것을 경험하면서 지금은 온돌방을 침대보다 더 좋아하게 되었습니다. 문화 차이는 처음에는 힘들지만 익숙해질수록 더 큰 매력으로 다가옵니다.",
+                question: "이 글에서 주거 문화 차이에 대해 내린 결론은 무엇입니까?",
+                translation: "តើសេចក្តីសន្និដ្ឋានអំពីភាពខុសគ្នានៃវប្បធម៌រស់នៅក្នុងអត្ថបទនេះគឺអ្វី?",
+                options: [
+                    "절대로 극복할 수 없는 벽이다.",
+                    "외국인은 평생 온돌 문화를 이해할 수 없다.",
+                    "익숙해질수록 더 큰 매력으로 다가온다.",
+                    "침대 생활보다 온돌이 무조건 안 좋다."
+                ],
+                optionTranslations: [
+                    "វាជារបាំងដែលមិនអាចជម្នះបានជាដាច់ខាត។",
+                    "ជនបរទេសពេញមួយជីវិតមិនអាចយល់ពីវប្បធម៌ Ondol បានឡើយ។",
+                    "កាលណាយើងកាន់តែស៊ាំ វានឹងក្លាយជាការទាក់ទាញដ៏ធំធេងមួយ។",
+                    "កម្រាលឥដ្ឋ Ondol គឺមិនល្អទាល់តែសោះបើធៀបនឹងគ្រែ។"
+                ],
+                answerIndex: 2,
+                pronunciation: "អ៊ី គុលរេស៊រ ជូគើ មុនវ៉ា ឆាអ៊ីយ៉េ ដេហេ នេរីន គ្យលរូនឺន មុតស៊ីមនីកា?",
+                explanation: "ប្រយោគចុងក្រោយបង្អស់បានសរសេរថា៖ '문화 차이는 처음에는 힘들지만 익숙해질수록 더 큰 매력으로 다가옵니다' (ភាពខុសគ្នានៃវប្បធម៌ដំបូងឡើយវាពិបាក ប៉ុន្តែនៅពេលកាន់តែស៊ាំ វានឹងទាក់ទាញខ្លាំងបំផុត)។",
+                wordBreakdown: [
+                    { ko: "결론", km: "សេចក្តីសន្និដ្ឋាន" },
+                    { ko: "매력", km: "ភាពទាក់ទាញ/មន្តស្នេហ៍" }
+                ],
+                grammar: "វេយ្យាករណ៍ -ㄹ수록 (កាន់តែ... កាន់តែ...)៖ 익숙해질수록 (កាលណាកាន់តែទម្លាប់/ស៊ាំ)។"
+            },
+
+            // Passage D (Q20-Q22)
+            {
+                id: 20,
+                section: "ការអានយល់ន័យ",
+                passage: "한국 회사에서는 업무가 끝난 후 '회식'이라는 독특한 공동체 문화가 있습니다. 회식은 단순히 밥을 먹는 자리가 아니라, 직장 동료들 간의 긴장을 풀고 친밀감을 쌓는 소통의 시간입니다. 처음에는 강제로 참여하는 것 같아 마음에 들지 않고 피곤하게만 느껴졌습니다. 회식에 참석하느라고 개인적인 저녁 시간을 보내지 못해 불만도 있었습니다. 하지만 회식을 통해 상사와 동료들의 개인적인 사정을 듣게 되면서 오해가 풀렸고 점차 회사 적응도 빨라졌습니다. 동료들과 자주 어울릴수록 정이 들고 회사 생활이 즐거워지는 것을 깨달았습니다.",
+                question: "한국 회사에서 '회식'을 하는 주된 목적은 무엇입니까?",
+                translation: "តើគោលបំណងចម្បងនៃការរៀបចំកម្មវិធីជួបជុំញ៉ាំអាហារ (회식) នៅក្រុមហ៊ុនកូរ៉េគឺអ្វី?",
+                options: [
+                    "업무 성과를 평가하기 위해",
+                    "직장 동료들과 소통하고 친밀감을 쌓기 위해",
+                    "신입 사원을 해고하기 위해",
+                    "회사 규정을 엄격하게 교육하기 위해"
+                ],
+                optionTranslations: [
+                    "ដើម្បីវាយតម្លៃលទ្ធផលការងារ។",
+                    "ដើម្បីប្រាស្រ័យទាក់ទង និងបង្កើតភាពស្និទ្ធស្នាលរវាងមិត្តរួមការងារ។",
+                    "ដើម្បីបញ្ឈប់បុគ្គលិកថ្មីពីការងារ។",
+                    "ដើម្បីបង្រៀនច្បាប់វិន័យក្រុមហ៊ុនឱ្យតឹងរ៉ឹង។"
+                ],
+                answerIndex: 1,
+                pronunciation: "ហានគុក ហ្វេសាអេស៊រ ហ្វេស៊ីកអ៊ុល ហានឺន ជូដេន មុតចកកូនឺន មុតស៊ីមនីកា?",
+                explanation: "អត្ថបទចែងថា៖ '회식은... 동료들 간의 긴장을 풀고 친밀감을 쌓는 소통의 시간입니다' (ការជួបជុំញ៉ាំអី គឺជាពេលវេលាសម្រាប់បន្ធូរភាពតានតឹង និងបង្កើនភាពស្និទ្ធស្នាល)។",
+                wordBreakdown: [
+                    { ko: "회식", km: "ការជួបជុំញ៉ាំអាហាររួមគ្នា" },
+                    { ko: "친밀감", km: "ភាពស្និទ្ធស្នាល" },
+                    { ko: "소통", km: "ការប្រាស្រ័យទាក់ទងគ្នា" }
+                ],
+                grammar: "នាម + 간의 (រវាង... នឹង...)៖ 동료들 간의 (រវាងមិត្តរួមការងារនឹងគ្នា)។"
+            },
+            {
+                id: 21,
+                section: "ការអានយល់ន័យ",
+                passage: "한국 회사에서는 업무가 끝난 후 '회식'이라는 독특한 공동체 문화가 있습니다. 회식은 단순히 밥을 먹는 자리가 아니라, 직장 동료들 간의 긴장을 풀고 친밀감을 쌓는 소통의 시간입니다. 처음에는 강제로 참여하는 것 같아 마음에 들지 않고 피곤하게만 느껴졌습니다. 회식에 참석하느라고 개인적인 저녁 시간을 보내지 못해 불만도 있었습니다. 하지만 회식을 통해 상사와 동료들의 개인적인 사정을 듣게 되면서 오해가 풀렸고 점차 회사 적응도 빨라졌습니다. 동료들과 자주 어울릴수록 정이 들고 회사 생활이 즐거워지는 것을 깨달았습니다.",
+                question: "글쓴이가 처음에 회식에 대해 가졌던 불만은 무엇입니까?",
+                translation: "តើការមិនពេញចិត្តដំបូងឡើយរបស់អ្នកសរសេរចំពោះការជួបជុំញ៉ាំអីគឺអ្វី?",
+                options: [
+                    "회식 음식 맛이 없어서",
+                    "회식 비용을 직접 내야 해서",
+                    "개인적인 저녁 시간을 보내지 못해서",
+                    "회식 장소가 너무 멀어서"
+                ],
+                optionTranslations: [
+                    "ព្រោះតែអាហារជួបជុំមិនឆ្ងាញ់។",
+                    "ព្រោះតែត្រូវចេញលុយថ្លៃអាហារដោយខ្លួនឯង។",
+                    "ព្រោះតែមិនបានចំណាយពេលវេលាផ្ទាល់ខ្លួននៅពេលល្ងាច។",
+                    "ព្រោះតែកន្លែងជួបជុំឆ្ងាយពេក។"
+                ],
+                answerIndex: 2,
+                pronunciation: "គុលស៊ឺនអ៊ីកា ឆូគីយ៉េ ហ្វេស៊ីកគេ ដេហេ ខាជ្យ៉តទន់ ប៊ុលមានឺន មុតស៊ីមនីកា?",
+                explanation: "អត្ថបទបញ្ជាក់ថា៖ '회식에 참석하느라고 개인적인 저녁 시간을 보내지 못해 불만도 있었습니다' (ព្រោះតែរវល់ចូលរួមកម្មវិធីជួបជុំ ទើបមិនបានចំណាយពេលល្ងាចផ្ទាល់ខ្លួន)។",
+                wordBreakdown: [
+                    { ko: "참석하다", km: "ចូលរួម" },
+                    { ko: "저녁 시간", km: "ពេលវេលាពេលល្ងាច" },
+                    { ko: "불만", km: "ការមិនពេញចិត្ត" }
+                ],
+                grammar: "កិរិយាសព្ទ + 느라고 (ព្រោះតែរវល់...)៖ 참석하느라고 (ព្រោះតែរវល់ចូលរួម) បង្ហាញពីមូលហេតុបង្កឱ្យបាត់បង់ពេលវេលាផ្ទាល់ខ្លួន។"
+            },
+            {
+                id: 22,
+                section: "ការអានយល់ន័យ",
+                passage: "한국 회사에서는 업무가 끝난 후 '회식'이라는 독특한 공동체 문화가 있습니다. 회식은 단순히 밥을 먹는 자리가 아니라, 직장 동료들 간의 긴장을 풀고 친밀감을 쌓는 소통의 시간입니다. 처음에는 강제로 참여하는 것 같아 마음에 들지 않고 피곤하게만 느껴졌습니다. 회식에 참석하느라고 개인적인 저녁 시간을 보내지 못해 불만도 있었습니다. 하지만 회식을 통해 상사와 동료들의 개인적인 사정을 듣게 되면서 오해가 풀렸고 점차 회사 적응도 빨라졌습니다. 동료들과 자주 어울릴수록 정이 들고 회사 생활이 즐거워지는 것을 깨달았습니다.",
+                question: "회식을 통해 얻은 긍정적인 효과는 무엇입니까?",
+                translation: "តើផលវិជ្ជមានដែលទទួលបានមកវិញតាមរយៈការជួបជុំញ៉ាំអីគឺអ្វី?",
+                options: [
+                    "퇴근 시간이 더 빨라졌다.",
+                    "업무량이 현저히 줄어들었다.",
+                    "동료들과 오해가 풀리고 회사 적응이 빨라졌다.",
+                    "개인주의적 성향이 강해졌다."
+                ],
+                optionTranslations: [
+                    "ម៉ោងចេញពីធ្វើការកាន់តែលឿនជាងមុន។",
+                    "បរិមាណការងារត្រូវបានកាត់បន្ថយយ៉ាងខ្លាំង។",
+                    "រលាយអស់ការយល់ច្រឡំជាមួយមិត្តរួមការងារ និងសម្របខ្លួននឹងក្រុមហ៊ុនបានលឿន។",
+                    "បង្កើតទម្លាប់ឯកជននិយមកាន់តែខ្លាំង។"
+                ],
+                answerIndex: 2,
+                pronunciation: "ហ្វេស៊ីកអ៊ុល ថុងហេ អត់ឌឺន ឃឹងចង់ចូគីន ហ្យ៉កក្វានឺន មុតស៊ីមនីកា?",
+                explanation: "អត្ថបទបញ្ជាក់ថា៖ '동료들의 개인적인 사정을 듣게 되면서 오해가 풀렸고 점차 회사 적응도 빨라졌습니다' (ពេលដឹងពីស្ថានភាពផ្ទាល់ខ្លួនរបស់សហសេវិក ក៏រលាយអស់ការយល់ច្រឡំ និងសម្របខ្លួនបានលឿន)។",
+                wordBreakdown: [
+                    { ko: "오해가 풀리다", km: "រលាយអស់ការយល់ច្រឡំ" },
+                    { ko: "점차", km: "បន្តិចម្តងៗ" },
+                    { ko: "어울리다", km: "រាប់អាន/ចុះសម្រុងគ្នា" }
+                ],
+                grammar: "កិរិយាសព្ទ + 게 되다 (បានក្លាយជា/បានទៅជា...)៖ 듣게 되면서 (នៅពេលបានឮ...)។"
+            },
+
+            // Passage E (Q23-Q25)
+            {
+                id: 23,
+                section: "ការអានយល់ន័យ",
+                passage: "외국인들이 한국에 정착하면서 겪는 문화 충격을 최소화하고 한국 생활에 안정적으로 적응할 수 있도록 한국 정부에서는 다양한 이민자 지원 프로그램을 제공하고 있습니다. 대표적인 프로그램으로는 법무부의 '사회통합프로그램(KIIP)'이 있습니다. 이 프로그램은 한국어와 한국 문화를 체계적으로 배울 수 있는 교육 과정으로, 이수를 할수록 영주권이나 귀화 신청 시 엄청난 혜택을 제공받습니다. 또한 전국 곳곳에 있는 다문화가족지원센터에서도 무료 한국어 교실과 생활 상담 프로그램을 운영하여 이민자의 빠른 일상 적응을 돕고 있습니다.",
+                question: "이 글의 핵심 주제는 무엇입니까?",
+                translation: "តើប្រធានបទស្នូលនៃអត្ថបទខាងលើគឺអ្វី?",
+                options: [
+                    "한국의 역사 교육 과정",
+                    "이민자를 위한 한국 정부의 적응 지원 프로그램",
+                    "대기업의 외국인 채용 제도",
+                    "다문화 가족의 갈등 예방 대책"
+                ],
+                optionTranslations: [
+                    "កម្មវិធីសិក្សាប្រវត្តិសាស្ត្រកូរ៉េ",
+                    "កម្មវិធីគាំទ្រការសម្របខ្លួនរបស់រដ្ឋាភិបាលកូរ៉េសម្រាប់ជនអន្តោប្រវេសន៍",
+                    "ប្រព័ន្ធជ្រើសរើសបុគ្គលិកបរទេសរបស់ក្រុមហ៊ុនយក្សកូរ៉េ",
+                    "វិធានការការពារជម្លោះក្នុងគ្រួសារពហុវប្បធម៌"
+                ],
+                answerIndex: 1,
+                pronunciation: "អ៊ី គូគី ហិកស៊ីម ជូជេនឺន មុតស៊ីមនីកា?",
+                explanation: "អត្ថបទទាំងមូលផ្តោតសំខាន់លើការរៀបរាប់អំពីការគាំទ្ររបស់រដ្ឋាភិបាលកូរ៉េ ដូចជាកម្មវិធី KIIP និងមជ្ឈមណ្ឌលគ្រួសារពហុវប្បធម៌ ដើម្បីជួយជនបរទេសសម្របខ្លួនបានឆាប់រហ័ស។",
+                wordBreakdown: [
+                    { ko: "핵심 주제", km: "ប្រធានបទស្នូល" },
+                    { ko: "정부", km: "រដ្ឋាភិបាល" },
+                    { ko: "다양한 프로그램", km: "កម្មវិធីចម្រុះដ៏សម្បូរបែប" }
+                ],
+                grammar: "កិរិយាសព្ទ + 도록 (ដើម្បីឱ្យ/រហូតដល់...)៖ 적응할 수 있도록 (ដើម្បីឱ្យអាចសម្របខ្លួនបាន)។"
+            },
+            {
+                id: 24,
+                section: "ការអានយល់ន័យ",
+                passage: "외국인들이 한국에 정착하면서 겪는 문화 충격을 최소화하고 한국 생활에 안정적으로 적응할 수 있도록 한국 정부에서는 다양한 이민자 지원 프로그램을 제공하고 있습니다. 대표적인 프로그램으로는 법무부의 '사회통합프로그램(KIIP)'이 있습니다. 이 프로그램은 한국어와 한국 문화를 체계적으로 배울 수 있는 교육 과정으로, 이수를 할수록 영주권이나 귀화 신청 시 엄청난 혜택을 제공받습니다. 또한 전국 곳곳에 있는 다문화가족지원센터에서도 무료 한국어 교실과 생활 상담 프로그램을 운영하여 이민자의 빠른 일상 적응을 돕고 있습니다.",
+                question: "법무부의 '사회통합프로그램(KIIP)'을 이수할수록 얻을 수 있는 혜택은 무엇입니까?",
+                translation: "តើការបញ្ចប់វគ្គសិក្សា KIIP កាន់តែច្រើន នឹងទទួលបានអត្ថប្រយោជន៍អ្វីខ្លះ?",
+                options: [
+                    "매월 일정 금액의 보조금을 지급받는다.",
+                    "영주권이나 귀화 신청 시 혜택을 제공받는다.",
+                    "원하는 한국 회사에 무조건 합격한다.",
+                    "한국 비행기 표를 무료로 지원받는다."
+                ],
+                optionTranslations: [
+                    "ទទួលបានប្រាក់ឧបត្ថម្ភប្រចាំខែជាទៀងទាត់។",
+                    "ទទួលបានការលើកទឹកចិត្ត/ការសម្រួលនៅពេលដាក់ពាក្យសុំទិដ្ឋាការស្នាក់នៅអចិន្ត្រៃយ៍ (F-5) ឬសញ្ជាតិកូរ៉េ។",
+                    "ត្រូវបានជ្រើសរើសឱ្យចូលធ្វើការនៅក្រុមហ៊ុនកូរ៉េណាមួយដោយគ្មានលក្ខខណ្ឌ។",
+                    "ទទួលបានសំបុត្រយន្តហោះទៅមកកូរ៉េដោយឥតគិតថ្លៃ។"
+                ],
+                answerIndex: 1,
+                pronunciation: "សាហ្វេថុងហាប់ ភឺរ៉ូក្រេមអ៊ុល អ៊ីស៊ូហាលស៊ូរុក អត់ឌឺន ហ្យេថេកកូនឺន មុតស៊ីមនីកា?",
+                explanation: "អត្ថបទបញ្ជាក់ច្បាស់ថា៖ '이수를 할수록 영주권이나 귀화 신청 시 엄청난 혜택을 제공받습니다' (កាលណាបញ្ចប់វគ្គសិក្សាកាន់តែច្រើន នឹងទទួលបានអត្ថប្រយោជន៍យ៉ាងច្រើនក្នុងការសុំស្នាក់នៅអចិន្ត្រៃយ៍ ឬសញ្ជាតិ)។",
+                wordBreakdown: [
+                    { ko: "이수하다", km: "បញ្ចប់វគ្គសិក្សា" },
+                    { ko: "영주권", km: "ទិដ្ឋាការស្នាក់នៅអចិន្ត្រៃយ៍ (F-5)" },
+                    { ko: "귀화", km: "ការចូលសញ្ជាតិ" }
+                ],
+                grammar: "វេយ្យាករណ៍ -ㄹ수록 (កាន់តែ...)៖ 이수할수록 (កាន់តែបញ្ចប់វគ្គសិក្សា)។"
+            },
+            {
+                id: 25,
+                section: "ការអានយល់ន័យ",
+                passage: "외국인들이 한국에 정착하면서 겪는 문화 충격을 최소화하고 한국 생활에 안정적으로 적응할 수 있도록 한국 정부에서는 다양한 이민자 지원 프로그램을 제공하고 있습니다. 대표적인 프로그램으로는 법무부의 '사회통합프로그램(KIIP)'이 있습니다. 이 프로그램은 한국어와 한국 문화를 체계적으로 배울 수 있는 교육 과정으로, 이수를 할수록 영주권이나 귀화 신청 시 엄청난 혜택을 제공받습니다. 또한 전국 곳곳에 있는 다문화가족지원센터에서도 무료 한국어 교실과 생활 상담 프로그램을 운영하여 이민자의 빠른 일상 적응을 돕고 있습니다.",
+                question: "다문화가족지원센터에서 제공하는 서비스가 아닌 것은 무엇입니까?",
+                translation: "តើសេវាកម្មមួយណាដែល មិនមែន ផ្តល់ដោយមជ្ឈមណ្ឌលគាំទ្រគ្រួសារពហុវប្បធម៌?",
+                options: [
+                    "무료 한국어 교실",
+                    "외국인 대상 생활 상담",
+                    "취업 연계 및 일상 적응 지원",
+                    "무료 해외여행 패키지 제공"
+                ],
+                optionTranslations: [
+                    "ថ្នាក់រៀនភាសាកូរ៉េដោយឥតគិតថ្លៃ",
+                    "ការផ្តល់ប្រឹក្សាយោបល់អំពីជីវិតរស់នៅសម្រាប់ជនបរទេស",
+                    "ការជួយស្វែងរកការងារ និងការសម្របខ្លួនប្រចាំថ្ងៃ",
+                    "ការផ្តល់កញ្ចប់ដំណើរកម្សាន្តទៅក្រៅប្រទេសដោយឥតគិតថ្លៃ"
+                ],
+                answerIndex: 3,
+                pronunciation: "ដាមូណាហ្គាចុកជីអនសេនថូអេស៊រ ឆេកុងហានឺន សេប៊ីស៊ឺកា អានីន កស៊ីន មុតស៊ីមនីកា?",
+                explanation: "មជ្ឈមណ្ឌលគ្រួសារពហុវប្បធម៌ផ្តល់ជូននូវសេវាបង្រៀនភាសា ការពិគ្រោះយោបល់ និងជំនួយផ្សេងៗ ប៉ុន្តែពុំមានការផ្តល់កញ្ចប់ដំណើរកម្សាន្តទៅក្រៅប្រទេសឥតគិតថ្លៃ (무료 해외여행) ឡើយ។",
+                wordBreakdown: [
+                    { ko: "무료", km: "ឥតគិតថ្លៃ" },
+                    { ko: "상담", km: "ការពិគ្រោះយោបល់/ប្រឹក្សា" }
+                ],
+                grammar: "នាម + 대상 (ជាគោលដៅ/សម្រាប់ក្រុមមនុស្សជាក់លាក់)៖ 외국인 대상 (សម្រាប់ជនបរទេស)។"
+            },
+
+            // --- SECTION 3: KOREAN CULTURE & SOCIAL KNOWLEDGE (26-30) ---
+            {
+                id: 26,
+                section: "វប្បធម៌ និងចំណេះដឹងសង្គមកូរ៉េ",
+                question: "대한민국 법무부에서 운영하며 이민자가 한국 사회에 적응하는 데 필요한 한국어, 한국 문화, 한국 사회 이해 등을 체계적으로 배우는 프로그램은 무엇입니까?",
+                translation: "តើកម្មវិធីសិក្សាភាសា វប្បធម៌ និងសង្គមកូរ៉េ ដែលរៀបចំឡើងដោយក្រសួងយុត្តិធម៌កូរ៉េ ដើម្បីជួយជនអន្តោប្រវេសន៍សម្របខ្លួនមានឈ្មោះថាអ្វី?",
+                options: [
+                    "외국인 근로자 체육대회",
+                    "사회통합프로그램 (KIIP)",
+                    "다문화가정 자녀 캠프",
+                    "한국 영화 특별 상영회"
+                ],
+                optionTranslations: [
+                    "កម្មវិធីប្រកួតកីឡាពលករ خارجی",
+                    "កម្មវិធីសង្គមរមណីយកម្ម (KIIP)",
+                    "កម្មវិធីបោះជំរុំសម្រាប់កូនៗគ្រួសារពហុវប្បធម៌",
+                    "កម្មវិធីបញ្ចាំងភាពយន្តកូរ៉េពិសេស"
+                ],
+                answerIndex: 1,
+                pronunciation: "ដេហានមីនគុក ផប់មូប៊ូអេស៊រ អ៊ូនយ៉ងហាមីយ៉ន អ៊ីមីនចាកា ហានគុក សាហ្វេអ៊េ ចុករ្យុងហានឺន ដេ ភីរ្យ៉ហាន...",
+                explanation: "កម្មវិធីដែលដំណើរការដោយក្រសួងយុត្តិធម៌ (법무부) សម្រាប់ជនអន្តោប្រវេសន៍រៀនភាសានិងសង្គមកូរ៉េ គឺ '사회통합프로그램' (Social Integration Program - KIIP)។",
+                wordBreakdown: [
+                    { ko: "법무부", km: "ក្រសួងយុត្តិធម៌" },
+                    { ko: "사회통합프로그램", km: "កម្មវិធីសង្គមរមណីយកម្ម (KIIP)" },
+                    { ko: "체계적", km: "ជាប្រព័ន្ធ/លំដាប់លំដោយ" }
+                ],
+                grammar: "នាម + 중 (ក្នុងចំណោម...)៖ 여러 과정 중 (ក្នុងចំណោមវគ្គសិក្សាជាច្រើន)។"
+            },
+            {
+                id: 27,
+                section: "វប្បធម៌ និងចំណេះដឹងសង្គមកូរ៉េ",
+                question: "이민자가 한국 입국 초기 단계에서 한국 생활에 필요한 기초 법령, 제도, 일상생활 정보 등을 신속하게 습득할 수 있도록 지원하는 프로그램은 무엇입니까?",
+                translation: "តើកម្មវិធីគាំទ្រជនអន្តោប្រវេសន៍ក្នុងដំណាក់កាលដំបូងនៃការចូលមកដល់ប្រទេសកូរ៉េ ដើម្បីសិក្សាច្បាប់គ្រឹះ ប្រព័ន្ធ និងព័ត៌មានរស់នៅប្រចាំថ្ងៃមានឈ្មោះថាអ្វី?",
+                options: [
+                    "고급 한국어 번역 과정",
+                    "조기적응프로그램",
+                    "전문 기술 교육 프로그램",
+                    "한국 전통 혼례 체험"
+                ],
+                optionTranslations: [
+                    "វគ្គសិក្សាបកប្រែភាសាកូរ៉េជាន់ខ្ពស់",
+                    "កម្មវិធីសម្របខ្លួនដំណាក់កាលដំបូង (Early Adaptation Program)",
+                    "កម្មវិធីបណ្តុះបណ្តាលបច្ចេកទេសជំនាញ",
+                    "ការសាកល្បងពិធីមង្គលការប្រពៃណីកូរ៉េ"
+                ],
+                answerIndex: 1,
+                pronunciation: "អ៊ីមីនចាកា ហានគុក អ៊ិបគុក ឆូគី ដាំងគ្យេអេស៊រ ហានគុក ស៊េងហ្វារ៉េ ភីរ្យ៉ហាន គីឆូ ផប់រ្យ៉ង...",
+                explanation: "កម្មវិធីសម្របខ្លួនដំណាក់កាលដំបូងហៅថា '조기적응프로그램' ដែលជួយជនបរទេសទើបចូលស្រុកថ្មីៗយល់ដឹងពីច្បាប់ទម្លាប់កូរ៉េភ្លាមៗ។",
+                wordBreakdown: [
+                    { ko: "입국 초기", km: "ដំបូងនៃការចូលប្រទេស" },
+                    { ko: "기초 법령", km: "ច្បាប់គ្រឹះ/បទបញ្ញត្តិគ្រឹះ" },
+                    { ko: "조기적응프로그램", km: "កម្មវិធីសម្របខ្លួនដំណាក់កាលដំបូង" }
+                ],
+                grammar: "កិរិយាសព្ទ + 도록 (ដើម្បីឱ្យ...)៖ 습득할 수 있도록 (ដើម្បីឱ្យអាចចងចាំ/ទទួលការចេះដឹងបាន)។"
+            },
+            {
+                id: 28,
+                section: "វប្បធម៌ និងចំណេះដឹងសង្គមកូរ៉េ",
+                question: "이민자 정착 프로그램 중 여성가족부의 지원을 받아 다문화가족을 위한 교육, 상담, 문화 프로그램 및 자녀 지원 서비스를 종합적으로 제공하는 기관은 어디입니까?",
+                translation: "នៅក្នុងចំណោមកម្មវិធីគាំទ្រការតាំងទីលំនៅ តើស្ថាប័នណាដែលទទួលបានការគាំទ្រពីក្រសួងសមភាពយេនឌ័រនិងគ្រួសារ ដើម្បីផ្តល់សេវាកម្មអប់រំ ពិគ្រោះយោបល់ និងសេវាគាំទ្រកូនៗគ្រួសារពហុវប្បធម៌?",
+                options: [
+                    "출입국·외국인청",
+                    "다문화가족지원센터",
+                    "고용노동부 지청",
+                    "외국인 인력지원센터"
+                ],
+                optionTranslations: [
+                    "ការិយាល័យអន្តោប្រវេសន៍",
+                    "មជ្ឈមណ្ឌលគាំទ្រគ្រួសារពហុវប្បធម៌",
+                    "ការិយាល័យក្រសួងមុខរបរនិងការងារ",
+                    "មជ្ឈមណ្ឌលគាំទ្រកម្លាំងពលកម្មបរទេស"
+                ],
+                answerIndex: 1,
+                pronunciation: "여성가족부의 지원을 받아 다문화가족을 위한 교육, 상담, 문화 프로그램을...",
+                explanation: "ស្ថាប័នក្រោមការគ្រប់គ្រងរបស់ក្រសួងសមភាពយេនឌ័រនិងគ្រួសារ (여성가족부) សម្រាប់គាំទ្រគ្រួសារពហុវប្បធម៌គឺ '다문화가족지원센터' (Multicultural Family Support Center)។",
+                wordBreakdown: [
+                    { ko: "여성가족부", km: "ក្រសួងសមភាពយេនឌ័រនិងគ្រួសារ" },
+                    { ko: "지원 센터", km: "មជ្ឈមណ្ឌលគាំទ្រ" },
+                    { ko: "종합적", km: "លក្ខណៈទូទៅ/គ្រប់ជ្រុងជ្រោយ" }
+                ],
+                grammar: "នាម + 대상 (ជាក្រុមគោលដៅ)៖ 다문화가족 대상 (សម្រាប់គ្រួសារពហុវប្បធម៌)។"
+            },
+            {
+                id: 29,
+                section: "វប្បធម៌ និងចំណេះដឹងសង្គមកូរ៉េ",
+                question: "사회통합프로그램(KIIP)을 이수한 이민자가 받을 수 있는 공식적인 혜택이 아닌 것은 무엇입니까?",
+                translation: "តើមួយណា មិនមែន ជាអត្ថប្រយោជន៍ផ្លូវការដែលទទួលបានពីការបញ្ចប់វគ្គសិក្សាសង្គមរមណីយកម្ម KIIP?",
+                options: [
+                    "영주권(F-5) 신청 시 가점 제공 및 한국어 능력 증빙 면제",
+                    "귀화(국적 취득) 신청 시 귀화 필기시험 면제 및 심사 대기 시간 단축",
+                    "체류자격 변경 시 한국어 능력 증빙 면제",
+                    "매년 무료로 해외여행 및 비행기 표 제공"
+                ],
+                optionTranslations: [
+                    "ទទួលបានពិន្ទុបន្ថែម និងលើកលែងការបញ្ជាក់សមត្ថភាពភាសាកូរ៉េពេលសុំស្នាក់នៅអចិន្ត្រៃយ៍ (F-5)។",
+                    "លើកលែងការប្រឡងសំណេរ និងកាត់បន្ថយពេលវេលារង់ចាំពិនិត្យឯកសារពេលសុំសញ្ជាតិកូរ៉េ។",
+                    "លើកលែងការបញ្ជាក់សមត្ថភាពភាសាកូរ៉េពេលប្តូរប្រភេទវីហ្សា (Visa)។",
+                    "ទទួលបានការដើរកម្សាន្តក្រៅប្រទេស និងសំបុត្រយន្តហោះឥតគិតថ្លៃរៀងរាល់ឆ្នាំ។"
+                ],
+                answerIndex: 3,
+                explanation: "កម្មវិធី KIIP ផ្តល់អត្ថប្រយោជន៍ដ៏ច្រើនក្នុងការសម្របសម្រួលផ្លូវច្បាប់ វីហ្សា ស្នាក់នៅអចិន្ត្រៃយ៍ និងសញ្ជាតិ ប៉ុន្តែគ្មានការផ្តល់ដំណើរកម្សាន្ត ឬសំបុត្រយន្តហោះឥតគិតថ្លៃឡើយ។",
+                wordBreakdown: [
+                    { ko: "체류자격", km: "ប្រភេទវីហ្សា/លក្ខខណ្ឌស្នាក់នៅ" },
+                    { ko: "증빙 면제", km: "លើកលែងការបញ្ជាក់ភស្តុតាង" },
+                    { ko: "대기 시간 단축", km: "កាត់បន្ថយពេលវេលារង់ចាំ" }
+                ],
+                grammar: "នាម + 시 (នៅពេល...)៖ 신청 시 (នៅពេលដាក់ពាក្យស្នើសុំ)។"
+            },
+            {
+                id: 30,
+                section: "វប្បធម៌ និងចំណេះដឹងសង្គមកូរ៉េ",
+                question: "다문화가족지원센터, 외국인인력지원센터 등에서 교육이나 상담을 신청할 때 가장 기본적으로 지참해야 하는 본인 확인 서류는 무엇입니까?",
+                translation: "នៅពេលសុំចុះឈ្មោះចូលរៀន ឬសុំការប្រឹក្សាយោបល់នៅតាមមជ្ឈមណ្ឌលគាំទ្រផ្សេងៗ តើឯកសារបញ្ជាក់អត្តសញ្ញាណផ្ទាល់ខ្លួនគ្រឹះបំផុតដែលត្រូវយកតាមខ្លួនគឺអ្វី?",
+                options: [
+                    "고향의 운전면허증",
+                    "외국인등록증 (또는 거소신고증)",
+                    "회사 재직증명서",
+                    "한국 친구의 신분증 사본"
+                ],
+                optionTranslations: [
+                    "ប័ណ្ណបើកបរនៅឯស្រុកកំណើត",
+                    "កាតស្នាក់នៅជនបរទេស (외국인등록증/거소신고증)",
+                    "លិខិតបញ្ជាក់ការងារនៅក្រុមហ៊ុន",
+                    "ច្បាប់ចម្លងអត្តសញ្ញាណប័ណ្ណរបស់មិត្តភក្តិកូរ៉េ"
+                ],
+                answerIndex: 1,
+                pronunciation: "ដាមូណាហ្គាចុកជីអនសេនថូ... ឆីឆាមហេយ៉ា ហានឺន ពុនអ៊ីន ហ្វាកអ៊ីន សូរ្យ៉ូនឺន មុតស៊ីមនីកា?",
+                explanation: "កាតស្នាក់នៅជនបរទេស (외국인등록증 - ARC) គឺជាឯកសារផ្លូវការ និងគ្រឹះបំផុតសម្រាប់ប្រើប្រាស់ដើម្បីបញ្ជាក់អត្តសញ្ញាណនៅគ្រប់ស្ថាប័នគាំទ្រក្នុងប្រទេសកូរ៉េ។",
+                wordBreakdown: [
+                    { ko: "외국인등록증", km: "កាតស្នាក់នៅជនបរទេស" },
+                    { ko: "지참하다", km: "យកតាមខ្លួន/កាន់តាមខ្លួន" },
+                    { ko: "본인 확인", km: "ការបញ្ជាក់អត្តសញ្ញាណខ្លួនឯង" }
+                ],
+                grammar: "កិរិយាសព្ទ + ㄹ 때 (នៅពេលដែល...)៖ 신청할 때 (នៅពេលដាក់ពាក្យសុំ)។"
+            }
+        ];
+
+        // Quiz Manager State
+        class QuizManager {
+            constructor() {
+                this.questions = questionsData;
+                this.currentIndex = 0;
+                this.score = 0;
+                this.userAnswers = []; // Records of user's selection: { questionId, selectedIndex, correct }
+                
+                // Power-ups limited uses
+                this.powerUps = {
+                    translate: { usedCount: 0, limit: 3, active: false },
+                    fiftyFifty: { usedCount: 0, limit: 3, active: false },
+                    optionsTranslation: { usedCount: 0, limit: 3, active: false }
+                };
+
+                // Speech API control
+                this.ttsAudio = null;
+                this.currentUtterance = null;
+            }
+
+            startQuiz() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('review-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                
+                this.currentIndex = 0;
+                this.score = 0;
+                this.userAnswers = [];
+                
+                // Reset powerups usage status
+                this.powerUps.translate.usedCount = 0;
+                this.powerUps.fiftyFifty.usedCount = 0;
+                this.powerUps.optionsTranslation.usedCount = 0;
+                
+                this.updatePowerUpButtonsUI();
+                this.loadQuestion();
+            }
+
+            loadQuestion() {
+                this.stopSpeech();
+                
+                // Deactivate per-question states
+                this.powerUps.translate.active = false;
+                this.powerUps.fiftyFifty.active = false;
+                this.powerUps.optionsTranslation.active = false;
+
+                const q = this.questions[this.currentIndex];
+                
+                // Update Progress Header
+                document.getElementById('quiz-progress-text').innerText = `សំណួរទី ${this.currentIndex + 1} / ${this.questions.length}`;
+                document.getElementById('question-category').innerText = q.section;
+                
+                // Update progress line width
+                const progressPercent = ((this.currentIndex + 1) / this.questions.length) * 100;
+                document.getElementById('progress-line').style.width = `${progressPercent}%`;
+
+                // Set Question Text (Korean Always Visible)
+                document.getElementById('question-text-ko').innerText = `${q.id}. ${q.question}`;
+                
+                // Khmer Translation (Hidden unless translate power-up is triggered)
+                const kmTransBox = document.getElementById('question-text-km');
+                kmTransBox.innerText = q.translation;
+                kmTransBox.classList.add('hidden');
+
+                // Passage container if question has reading passage
+                const passageContainer = document.getElementById('reading-passage-container');
+                if (q.passage) {
+                    document.getElementById('reading-passage-text').innerText = q.passage;
+                    passageContainer.classList.remove('hidden');
+                } else {
+                    passageContainer.classList.add('hidden');
+                }
+
+                // Render Options
+                this.renderOptions(q);
+
+                // Hide Feedback box
+                document.getElementById('feedback-box').classList.add('hidden');
+
+                // Update powerups visual state
+                this.updatePowerUpButtonsUI();
+            }
+
+            renderOptions(question, disabledIndices = []) {
+                const container = document.getElementById('options-container');
+                container.innerHTML = '';
+
+                question.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = `w-full min-h-[52px] px-4 py-3 bg-slate-700/80 hover:bg-slate-600/90 border border-slate-600 rounded-xl text-left text-sm font-semibold transition duration-200 flex flex-col justify-center gap-1 focus:outline-none focus:ring-2 focus:ring-indigo-500`;
+                    btn.onclick = () => this.checkAnswer(idx);
+
+                    // If 50/50 is active and this option is slated for removal
+                    if (disabledIndices.includes(idx)) {
+                        btn.style.opacity = '0.2';
+                        btn.style.pointerEvents = 'none';
+                    }
+
+                    // Korean option text
+                    const optKo = document.createElement('span');
+                    optKo.className = "text-white font-bold";
+                    optKo.innerText = `${idx + 1}. ${opt}`;
+                    btn.appendChild(optKo);
+
+                    // Khmer Option Translation (Rendered if option translation powerup is active)
+                    if (this.powerUps.optionsTranslation.active) {
+                        const optKm = document.createElement('span');
+                        optKm.className = "text-indigo-300 text-xs italic font-normal";
+                        optKm.innerText = question.optionTranslations[idx];
+                        btn.appendChild(optKm);
+                    }
+
+                    container.appendChild(btn);
+                });
+            }
+
+            usePowerUp(type) {
+                const pu = this.powerUps[type];
+                if (pu.usedCount >= pu.limit) {
+                    alert("ប៊ូតុងជំនួយនេះត្រូវបានប្រើប្រាស់អស់កំណត់ហើយ! (Used limit reached)");
+                    return;
+                }
+
+                if (type === 'translate') {
+                    pu.usedCount++;
+                    this.powerUps.translate.active = true;
+                    // Show question Khmer translation immediately
+                    document.getElementById('question-text-km').classList.remove('hidden');
+                } 
+                else if (type === 'fiftyFifty') {
+                    pu.usedCount++;
+                    this.powerUps.fiftyFifty.active = true;
+                    // Eliminate 2 wrong answers
+                    const currentQ = this.questions[this.currentIndex];
+                    const incorrectIndices = [];
+                    currentQ.options.forEach((_, idx) => {
+                        if (idx !== currentQ.answerIndex) {
+                            incorrectIndices.push(idx);
+                        }
+                    });
+                    // Shuffle incorrect and take 2
+                    const toDisable = incorrectIndices.sort(() => 0.5 - Math.random()).slice(0, 2);
+                    this.renderOptions(currentQ, toDisable);
+                } 
+                else if (type === 'optionsTranslation') {
+                    pu.usedCount++;
+                    this.powerUps.optionsTranslation.active = true;
+                    // Re-render options to show Khmer subtitles under options
+                    this.renderOptions(this.questions[this.currentIndex]);
+                }
+
+                this.updatePowerUpButtonsUI();
+            }
+
+            updatePowerUpButtonsUI() {
+                // Update Translate Button
+                const btnTrans = document.getElementById('btn-power-translate');
+                const countTrans = document.getElementById('count-power-translate');
+                countTrans.innerText = `${this.powerUps.translate.limit - this.powerUps.translate.usedCount}/${this.powerUps.translate.limit} លើក`;
+                if (this.powerUps.translate.usedCount >= this.powerUps.translate.limit) {
+                    btnTrans.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+
+                // Update FiftyFifty Button
+                const btnFifty = document.getElementById('btn-power-fifty');
+                const countFifty = document.getElementById('count-power-fifty');
+                countFifty.innerText = `${this.powerUps.fiftyFifty.limit - this.powerUps.fiftyFifty.usedCount}/${this.powerUps.fiftyFifty.limit} លើក`;
+                if (this.powerUps.fiftyFifty.usedCount >= this.powerUps.fiftyFifty.limit) {
+                    btnFifty.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+
+                // Update Options Translate Button
+                const btnOpts = document.getElementById('btn-power-options');
+                const countOpts = document.getElementById('count-power-options');
+                countOpts.innerText = `${this.powerUps.optionsTranslation.limit - this.powerUps.optionsTranslation.usedCount}/${this.powerUps.optionsTranslation.limit} លើក`;
+                if (this.powerUps.optionsTranslation.usedCount >= this.powerUps.optionsTranslation.limit) {
+                    btnOpts.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            checkAnswer(selectedIndex) {
+                const currentQ = this.questions[this.currentIndex];
+                const isCorrect = (selectedIndex === currentQ.answerIndex);
+                
+                if (isCorrect) this.score++;
+
+                // Record answer
+                this.userAnswers.push({
+                    questionId: currentQ.id,
+                    selectedIndex: selectedIndex,
+                    correct: isCorrect
+                });
+
+                // Disable all option clicks and paint results
+                const container = document.getElementById('options-container');
+                const buttons = container.getElementsByTagName('button');
+                
+                for (let i = 0; i < buttons.length; i++) {
+                    buttons[i].disabled = true;
+                    buttons[i].style.pointerEvents = 'none';
+                    
+                    if (i === currentQ.answerIndex) {
+                        // Highlight correct
+                        buttons[i].classList.remove('bg-slate-700/80', 'hover:bg-slate-600/90', 'border-slate-600');
+                        buttons[i].classList.add('bg-emerald-950', 'border-emerald-500', 'text-emerald-300', 'ring-2', 'ring-emerald-400');
+                    } else if (i === selectedIndex) {
+                        // Highlight wrong selection
+                        buttons[i].classList.remove('bg-slate-700/80', 'hover:bg-slate-600/90', 'border-slate-600');
+                        buttons[i].classList.add('bg-rose-950', 'border-rose-500', 'text-rose-300', 'ring-2', 'ring-rose-400');
+                    } else {
+                        buttons[i].classList.add('opacity-40');
+                    }
+                }
+
+                // Reveal Khmer Question translation automatically
+                document.getElementById('question-text-km').classList.remove('hidden');
+
+                // Reveal Explanation & Word breakdown
+                this.showExplanation(currentQ, isCorrect);
+            }
+
+            showExplanation(question, isCorrect) {
+                const fbBox = document.getElementById('feedback-box');
+                const fbTitle = document.getElementById('feedback-title');
+                
+                fbBox.classList.remove('hidden');
+
+                if (isCorrect) {
+                    fbTitle.className = "text-lg font-bold text-emerald-400 flex items-center gap-1.5";
+                    fbTitle.innerHTML = "<span>🏆 ត្រឹមត្រូវ! (Correct)</span>";
+                } else {
+                    fbTitle.className = "text-lg font-bold text-rose-400 flex items-center gap-1.5";
+                    fbTitle.innerHTML = "<span>❌ មិនត្រឹមត្រូវ! (Incorrect)</span>";
+                }
+
+                // Set Pronunciation Helper
+                document.getElementById('pronunciation-helper').innerText = question.pronunciation || "មិនមានការបញ្ជាក់របៀបអាន។";
+
+                // Set Grammar Corner
+                document.getElementById('grammar-corner-text').innerText = question.grammar || "ផ្តោតលើការយល់ដឹងពីប្រយោគសន្ទនា និងការសម្របខ្លួនទៅនឹងការរស់នៅ។";
+
+                // Set Explanation text
+                document.getElementById('explanation-text-full').innerText = question.explanation;
+
+                // Set Word Breakdown
+                const vocabContainer = document.getElementById('vocab-breakdown-list');
+                vocabContainer.innerHTML = '';
+                if (question.wordBreakdown && question.wordBreakdown.length > 0) {
+                    question.wordBreakdown.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = "bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/75 flex justify-between items-center";
+                        div.innerHTML = `
+                            <span class="font-bold text-white">${item.ko}</span>
+                            <span class="text-indigo-300 text-[11px]">${item.km}</span>
+                        `;
+                        vocabContainer.appendChild(div);
+                    });
+                } else {
+                    vocabContainer.innerHTML = `<p class="text-slate-500 italic text-xs">គ្មានការបំបែកពាក្យសព្ទបន្ថែម។</p>`;
+                }
+
+                // Auto-play correct/incorrect feedback tone (optional) or speak Korean sentence
+                this.playKoreanTTS();
+                
+                // Scroll down to explanation
+                fbBox.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            nextQuestion() {
+                this.currentIndex++;
+                if (this.currentIndex < this.questions.length) {
+                    this.loadQuestion();
+                } else {
+                    this.showResults();
+                }
+            }
+
+            showResults() {
+                this.stopSpeech();
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('review-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+
+                // Update score stats
+                document.getElementById('result-score-text').innerText = `${this.score}/${this.questions.length}`;
+                document.getElementById('result-correct-count').innerText = this.score;
+                document.getElementById('result-wrong-count').innerText = this.questions.length - this.score;
+
+                // Adjust progress circle svg dash
+                const circle = document.getElementById('result-progress-circle');
+                const radius = circle.r.baseVal.value;
+                const circumference = 2 * Math.PI * radius;
+                const offset = circumference - (this.score / this.questions.length) * circumference;
+                circle.style.strokeDasharray = `${circumference}`;
+                circle.style.strokeDashoffset = `${offset}`;
+
+                // Set custom encouragement text based on score
+                const percent = (this.score / this.questions.length) * 100;
+                const msgTitle = document.getElementById('result-message-title');
+                const msgDesc = document.getElementById('result-message-desc');
+
+                if (percent >= 85) {
+                    msgTitle.innerText = "🏆 ជោគជ័យដ៏អស្ចារ្យ! (Excellent)";
+                    msgTitle.className = "text-2xl font-bold text-emerald-400";
+                    msgDesc.innerText = "អស្ចារ្យណាស់! អ្នកទទួលបានពិន្ទុខ្ពស់បំផុត។ អ្នកបានយល់ច្បាស់ពីមេរៀនទី 1 នេះយ៉ាងពេញលេញ និងត្រៀមលក្ខណៈរួចរាល់សម្រាប់ការប្រឡង 중간평가!";
+                } else if (percent >= 60) {
+                    msgTitle.innerText = "👍 ធ្វើបានល្អណាស់! (Good Job)";
+                    msgTitle.className = "text-2xl font-bold text-indigo-400";
+                    msgDesc.innerText = "អ្នកបានឆ្លងកាត់ការតេស្តមេរៀននេះដោយជោគជ័យ។ សូមបន្តប្រឹងប្រែងដើម្បីពង្រឹងចំណុចដែលនៅខ្វះខាតបន្ថែមទៀត!";
+                } else {
+                    msgTitle.innerText = "💪 ព្យាយាមម្តងទៀត! (Keep Improving)";
+                    msgTitle.className = "text-2xl font-bold text-rose-400";
+                    msgDesc.innerText = "កុំអាលបោះបង់! កម្រិតទី 4 គឺពិតជាពិបាកបន្តិចហើយ។ សូមព្យាយាមធ្វើតេស្តនេះម្តងទៀត និងមើលសៀវភៅកត់ត្រាចម្លើយ ដើម្បីចងចាំបានកាន់តែល្អ!";
+                }
+            }
+
+            startReviewMode() {
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('review-screen').classList.remove('hidden');
+
+                const container = document.getElementById('review-cards-list');
+                container.innerHTML = '';
+
+                this.questions.forEach((q, idx) => {
+                    const userRecord = this.userAnswers.find(ans => ans.questionId === q.id);
+                    const selectedIdx = userRecord ? userRecord.selectedIndex : null;
+                    const isCorrect = userRecord ? userRecord.correct : false;
+
+                    const card = document.createElement('div');
+                    card.className = `p-5 bg-slate-800 border ${isCorrect ? 'border-emerald-500/50' : 'border-rose-500/50'} rounded-2xl space-y-4 shadow-md`;
+
+                    // Card header
+                    const header = document.createElement('div');
+                    header.className = "flex justify-between items-center text-xs";
+                    header.innerHTML = `
+                        <span class="bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md font-bold">សំណួរទី ${idx + 1}</span>
+                        <span class="${isCorrect ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}">${isCorrect ? '✓ ត្រឹមត្រូវ' : '✗ មិនត្រឹមត្រូវ'}</span>
+                    `;
+                    card.appendChild(header);
+
+                    // Question texts
+                    const qTexts = document.createElement('div');
+                    qTexts.className = "space-y-1.5";
+                    qTexts.innerHTML = `
+                        <p class="text-white font-bold text-sm leading-relaxed">${q.question}</p>
+                        <p class="text-indigo-300 text-xs italic font-medium">${q.translation}</p>
+                    `;
+                    card.appendChild(qTexts);
+
+                    // Answer summary
+                    const ansSummary = document.createElement('div');
+                    ansSummary.className = "bg-slate-900/60 p-3 rounded-xl border border-slate-700/80 text-xs space-y-1.5";
+                    
+                    const correctText = `${q.answerIndex + 1}. ${q.options[q.answerIndex]} (${q.optionTranslations[q.answerIndex]})`;
+                    let userSelectText = "មិនបានឆ្លើយ";
+                    if (selectedIdx !== null) {
+                        userSelectText = `${selectedIdx + 1}. ${q.options[selectedIdx]} (${q.optionTranslations[selectedIdx]})`;
+                    }
+
+                    ansSummary.innerHTML = `
+                        <p><span class="text-slate-400 block sm:inline">ចម្លើយរបស់អ្នក៖</span> <span class="${isCorrect ? 'text-emerald-400' : 'text-rose-400'} font-bold">${userSelectText}</span></p>
+                        <p><span class="text-slate-400 block sm:inline">ចម្លើយត្រឹមត្រូវ៖</span> <span class="text-emerald-400 font-bold">${correctText}</span></p>
+                    `;
+                    card.appendChild(ansSummary);
+
+                    // Explanation toggle
+                    const expContent = document.createElement('div');
+                    expContent.className = "text-xs space-y-2 border-t border-slate-700/60 pt-3";
+                    expContent.innerHTML = `
+                        <p class="text-slate-400"><strong class="text-slate-300">របៀបអាន៖</strong> <span class="italic font-medium text-slate-200">${q.pronunciation}</span></p>
+                        <p class="text-slate-400"><strong class="text-indigo-400">វេយ្យាករណ៍៖</strong> ${q.grammar || 'ការយល់ដឹងពីភាសា និងសង្គម។'}</p>
+                        <p class="text-slate-400"><strong class="text-slate-300">ពន្យល់លម្អិត៖</strong> ${q.explanation}</p>
+                    `;
+                    card.appendChild(expContent);
+
+                    container.appendChild(card);
+                });
+            }
+
+            // Dual-Engine Speech Synthesis Implementation
+            playKoreanTTS() {
+                const currentQ = this.questions[this.currentIndex];
+                let textToSpeak = currentQ.question;
+                
+                // If it has reading passage, read that instead
+                if (currentQ.passage) {
+                    textToSpeak = currentQ.passage + ". " + currentQ.question;
+                }
+
+                // Clean bracket placeholders (   ) to make text readable smoothly
+                textToSpeak = textToSpeak.replace(/\(\s*\)/g, "빈칸");
+
+                this.speak(textToSpeak, 'ko');
+            }
+
+            playKhmerExplanation() {
+                const currentQ = this.questions[this.currentIndex];
+                const textToSpeak = `${currentQ.translation}. ចម្លើយត្រឹមត្រូវគឺ ${currentQ.options[currentQ.answerIndex]}. ការពន្យល់៖ ${currentQ.explanation}`;
+                this.speak(textToSpeak, 'km');
+            }
+
+            speak(text, lang) {
+                this.stopSpeech();
+
+                // 1. Google Translate TTS Engine (Clear & High Quality)
+                const tlCode = (lang === 'ko') ? 'ko' : 'km';
+                const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tlCode}&q=${encodeURIComponent(text)}`;
+                
+                this.ttsAudio = new Audio(googleTtsUrl);
+                
+                this.ttsAudio.play().catch(error => {
+                    console.warn("Google TTS Blocked or Offline. Falling back to native Web Speech API.");
+                    
+                    // 2. Fallback: Web Speech API (Offline/Built-in Device Voices)
+                    if ('speechSynthesis' in window) {
+                        this.currentUtterance = new SpeechSynthesisUtterance(text);
+                        this.currentUtterance.lang = (lang === 'ko') ? 'ko-KR' : 'km-KH';
+                        
+                        // Pick Korean or Khmer voice if available on system
+                        const voices = window.speechSynthesis.getVoices();
+                        const matchingVoice = voices.find(voice => voice.lang.startsWith(this.currentUtterance.lang));
+                        if (matchingVoice) {
+                            this.currentUtterance.voice = matchingVoice;
+                        }
+
+                        window.speechSynthesis.speak(this.currentUtterance);
+                    } else {
+                        console.error("Device has no Speech Synthesis Engine.");
+                    }
+                });
+            }
+
+            stopSpeech() {
+                if (this.ttsAudio) {
+                    this.ttsAudio.pause();
+                    this.ttsAudio = null;
+                }
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            }
+        }
+
+        // Initialize App
+        const quizManager = new QuizManager();
+        
+        // Ensure speech synthesis loads voices properly on Chrome
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {};
+        }
+    </script>
+</body>
+</html>
